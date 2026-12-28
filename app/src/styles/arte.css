@@ -1,0 +1,242 @@
+/* Arte da Orla: linhas de maresia dos palcos e os produtos desenhados em raio-X. Importado por app.css. */
+@layer orla {
+  .maresia {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    fill: none;
+    & path {
+      stroke: rgb(196 214 250 / 0.1);
+      stroke-width: 1.5;
+    }
+    & circle {
+      stroke: rgb(196 214 250 / 0.2);
+      stroke-width: 1.5;
+      fill: #13213f;
+    }
+    & .pulso {
+      stroke: var(--color-azul-luz, #86b0ff);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 4 196;
+      stroke-dashoffset: 6;
+      opacity: 0.8;
+      animation: pulso 9s linear infinite;
+    }
+  }
+  .palco[data-quieto] .pulso {
+    display: none;
+  }
+
+  /* Produto desenhado: corpo translúcido, com a peça ou o conjunto aceso na cor do estado. */
+  .aparelho {
+    --p-traco: rgb(208 222 250 / 0.44);
+    --p-face: rgb(208 222 250 / 0.07);
+    --p-forte: rgb(208 222 250 / 0.34);
+    --corpo: #1e2f58;
+    --lado: #0b152d;
+    --poco: #101c3b;
+    --contorno: rgb(222 232 252 / 0.64);
+    --vidro: rgb(150 184 246 / 0.14);
+    --lustro: rgb(170 200 255 / 0.13);
+    --chao: rgb(3 7 18 / 0.55);
+    --base: #0c1730;
+    --azul: #86b0ff;
+    --azul-face: rgb(84 136 246 / 0.66);
+    --azul-forte: #dbe7ff;
+    --ambar: #ffcf7d;
+    --ambar-face: rgb(240 176 78 / 0.72);
+    --ambar-forte: #ffe3ad;
+    --verde: #93e0b0;
+    --verde-face: rgb(74 170 112 / 0.62);
+    --verde-forte: #d2f5df;
+    --coral: #ff9d92;
+    --coral-face: rgb(255 120 110 / 0.14);
+    --coral-forte: rgb(255 157 146 / 0.4);
+    /* Corpo e lateral de um item cheio, por estado. */
+    --azul-corpo: #4a7bdc;
+    --azul-lado: #1f3d84;
+    --ambar-corpo: #c8933a;
+    --ambar-lado: #6a4915;
+    --verde-corpo: #489a6d;
+    --verde-lado: #1f5239;
+    --coral-corpo: #3a2a45;
+    --coral-lado: #21192f;
+    --abre: 0;
+    display: block;
+    overflow: visible;
+    font-family: var(--font-titulo);
+
+    & :is(.corpo, .lado, .vidro, .lamina, .poco, .pino, .rotulo, .liquido, .liquido-topo, .risco, .traco, .miolo-face, .guia) { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+    & .corpo { fill: var(--corpo); stroke: var(--contorno); stroke-width: 1.2; }
+    & .lado { fill: var(--lado); stroke: var(--contorno); stroke-width: 1; }
+    & .vidro { fill: var(--vidro); stroke: var(--contorno); stroke-width: 1.3; }
+    & .cheia { fill: var(--p-face); }
+    & .luz { fill: var(--lustro); }
+    & .poco { fill: var(--poco); stroke: var(--p-traco); stroke-width: 1; }
+    & .pino { fill: color-mix(in oklab, var(--contorno) 60%, var(--corpo)); stroke: var(--contorno); stroke-width: 1; }
+    & .risco { fill: none; stroke: var(--p-traco); stroke-width: 1; }
+    & .traco { fill: none; stroke: var(--p-traco); stroke-width: 1.4; stroke-linecap: round; }
+    & .grosso { stroke-width: 2.4; stroke: var(--contorno); }
+    & .tracejado { stroke-dasharray: 4 4; }
+    & .miolo { fill: var(--p-forte); }
+    & .miolo-face { fill: var(--p-face); stroke: var(--p-traco); stroke-width: 1.2; }
+    & .arcos { fill: none; stroke: var(--contorno); stroke-width: 2.6; stroke-linecap: round; opacity: 0.75; }
+    & .rotulo { fill: var(--vidro); stroke: var(--p-traco); stroke-width: 1; }
+    & .liquido { fill: color-mix(in oklab, var(--luz, var(--azul)) 34%, transparent); }
+    & .liquido-topo { fill: color-mix(in oklab, var(--luz, var(--azul)) 40%, transparent); stroke: var(--p-traco); stroke-width: 1; }
+    & .tubo { fill: none; stroke: var(--p-traco); stroke-width: 5; stroke-linejoin: round; }
+    & .tubo-luz { fill: none; stroke: var(--corpo); stroke-width: 3; stroke-linejoin: round; }
+    & :is(.tubo-fora, .tubo-dentro, .tubo-brilho) { fill: none; stroke-dasharray: none; }
+    & .tubo-fora { stroke: color-mix(in oklab, var(--contorno) 80%, var(--lado)); stroke-width: 11; }
+    & .tubo-dentro { stroke: var(--corpo); stroke-width: 8.8; }
+    & .tubo-brilho { stroke: var(--p-traco); stroke-width: 1.2; transform: translateY(-1.6px); }
+    & .malha { fill: none; stroke: var(--p-traco); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 8; }
+    & .sombra-chao { fill: var(--chao); filter: blur(9px); }
+    & .camada {
+      transform: translate(calc(var(--abre) * var(--dx)), calc(var(--abre) * var(--dy)));
+      transition: transform 620ms cubic-bezier(0.22, 1.18, 0.36, 1);
+    }
+    /* Linhas de montagem: crescem na mesma medida em que as camadas se afastam. */
+    & .guia {
+      fill: none;
+      stroke: var(--p-traco);
+      stroke-width: 1;
+      stroke-dasharray: 2 4;
+      transform: scale(var(--abre));
+      transition: transform 620ms cubic-bezier(0.22, 1.18, 0.36, 1);
+    }
+
+    & [data-estado='alvo'] { --luz: var(--azul); --luz-face: var(--azul-face); --luz-forte: var(--azul-forte); --luz-corpo: var(--azul-corpo); --luz-lado: var(--azul-lado); }
+    & [data-estado='baixo'] { --luz: var(--ambar); --luz-face: var(--ambar-face); --luz-forte: var(--ambar-forte); --luz-corpo: var(--ambar-corpo); --luz-lado: var(--ambar-lado); }
+    & [data-estado='ok'] { --luz: var(--verde); --luz-face: var(--verde-face); --luz-forte: var(--verde-forte); --luz-corpo: var(--verde-corpo); --luz-lado: var(--verde-lado); }
+    & [data-estado='falta'] { --luz: var(--coral); --luz-face: var(--coral-face); --luz-forte: var(--coral-forte); --luz-corpo: var(--coral-corpo); --luz-lado: var(--coral-lado); }
+
+    & .acesa {
+      --p-traco: var(--luz);
+      --p-face: var(--luz-face);
+      --p-forte: var(--luz-forte);
+      --contorno: var(--luz);
+      filter: drop-shadow(0 0 7px color-mix(in oklab, var(--luz) 70%, transparent));
+      &[data-estado='falta'] {
+        stroke-dasharray: 4 3;
+        filter: none;
+        animation: falta 2.2s ease-in-out 3;
+      }
+    }
+    /* Produto inteiro aceso: a cor tinge o corpo e deixa o miolo legível. */
+    & .conjunto {
+      --p-traco: color-mix(in oklab, var(--luz) 74%, transparent);
+      --p-face: color-mix(in oklab, var(--luz) 24%, transparent);
+      --corpo: color-mix(in oklab, var(--luz-corpo) 72%, var(--base));
+      --lado: color-mix(in oklab, var(--luz-lado) 70%, var(--base));
+      --poco: color-mix(in oklab, var(--luz-lado) 55%, var(--base));
+      --vidro: color-mix(in oklab, var(--luz) 24%, transparent);
+      filter: drop-shadow(0 0 9px color-mix(in oklab, var(--luz) 38%, transparent));
+      &[data-estado='falta'] { --vidro: color-mix(in oklab, var(--luz) 12%, transparent); }
+    }
+    /* Item sozinho: volume cheio, sem abrir com o cartão. */
+    & .solo {
+      --abre: 0;
+      --corpo: var(--solo-corpo, #2c4378);
+      --lado: var(--solo-lado, #14224a);
+      & .lamina { fill: color-mix(in oklab, var(--corpo) 72%, transparent); stroke: var(--contorno); stroke-width: 1.3; }
+      &.acesa {
+        --p-traco: color-mix(in oklab, var(--luz) 88%, var(--luz-lado));
+        --p-face: var(--luz-corpo);
+        --corpo: var(--luz-corpo);
+        --lado: var(--luz-lado);
+        --poco: color-mix(in oklab, var(--luz-lado) 70%, var(--luz-corpo));
+        --vidro: color-mix(in oklab, var(--luz-corpo) 58%, transparent);
+        &[data-estado='falta'] { --p-traco: color-mix(in oklab, var(--luz) 70%, transparent); }
+      }
+    }
+    & .varredura {
+      fill: none;
+      stroke: var(--azul);
+      stroke-width: 2;
+      stroke-linecap: round;
+      opacity: 0.85;
+      filter: drop-shadow(0 0 6px var(--azul));
+      transform: translateY(150px);
+      animation: varredura 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+    }
+    & .etiqueta {
+      & path { stroke: var(--luz, var(--contorno)); stroke-width: 1.4; opacity: 0.8; }
+      & circle { fill: var(--luz, var(--contorno)); }
+      & text { fill: var(--letra, #f3f6fb); font-size: 21px; font-weight: 650; }
+      & .menor { fill: var(--luz, var(--contorno)); font-size: 14.5px; font-weight: 550; }
+    }
+  }
+  /* A traseira acesa ficaria escondida atrás do celular fechado: ele se entreabre. */
+  .aparelho[data-parte='traseira'] {
+    --abre: 0.32;
+  }
+  .aparelho[data-aberto], [data-raio-x='true'] .aparelho {
+    --abre: 1;
+  }
+  @media (hover: hover) {
+    .cartao:hover .aparelho {
+      --abre: 0.62;
+    }
+  }
+
+  /* Sobre o papel claro, o mesmo desenho em tinta. */
+  .claro .aparelho, .aparelho.claro {
+    --p-traco: rgb(20 33 58 / 0.44);
+    --p-face: rgb(20 33 58 / 0.05);
+    --p-forte: rgb(20 33 58 / 0.28);
+    --corpo: #e6edf9;
+    --lado: #b3c1da;
+    --poco: #d3ddef;
+    --contorno: rgb(20 33 58 / 0.62);
+    --vidro: rgb(250 252 255 / 0.5);
+    --lustro: rgb(255 255 255 / 0.42);
+    --chao: rgb(30 52 100 / 0.2);
+    --letra: #14213a;
+    --azul: #2455c7;
+    --azul-face: rgb(112 156 246 / 0.75);
+    --ambar: #a3650f;
+    --ambar-face: rgb(232 168 70 / 0.8);
+    --verde: #1f6b45;
+    --verde-face: rgb(98 184 134 / 0.7);
+    --coral: #a3243b;
+    --coral-face: rgb(163 36 59 / 0.12);
+    --coral-forte: rgb(163 36 59 / 0.35);
+    --base: #f3f6fb;
+    --solo-corpo: #cfdbf1;
+    --solo-lado: #8fa4cb;
+    --azul-corpo: #7ea6f3;
+    --azul-lado: #2f56ab;
+    --ambar-corpo: #dfa244;
+    --ambar-lado: #8a5512;
+    --verde-corpo: #5fae85;
+    --verde-lado: #28603f;
+    --coral-corpo: #f3d9de;
+    --coral-lado: #dba9b4;
+    & .acesa { filter: none; }
+    &[data-parte] { --vidro: rgb(250 252 255 / 0.2); }
+    & .conjunto { --vidro: color-mix(in oklab, var(--luz-corpo) 66%, transparent); }
+    & :is(.conjunto, .solo).acesa { --lustro: rgb(255 255 255 / 0.16); }
+  }
+}
+
+@keyframes pulso { to { stroke-dashoffset: -194; } }
+@keyframes falta { 50% { opacity: 0.35; } }
+@keyframes varredura { from { transform: translateY(24px); } to { transform: translateY(256px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .maresia .pulso, .aparelho .varredura {
+    display: none;
+  }
+  .aparelho .acesa {
+    animation: none !important;
+  }
+  .aparelho :is(.camada, .guia) {
+    transition: none !important;
+  }
+}

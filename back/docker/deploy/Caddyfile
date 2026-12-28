@@ -1,0 +1,40 @@
+{
+	admin off
+}
+
+https://{$ORLA_API_HOST} {
+	encode
+
+	# A API responde no mesmo dominio das telas: nao ha CORS nem cookie entre sites.
+	@api path /api/* /health/*
+	handle @api {
+		reverse_proxy api:3333
+	}
+
+	handle {
+		root * /srv/app
+		header {
+			Strict-Transport-Security "max-age=31536000"
+			X-Content-Type-Options nosniff
+			X-Frame-Options DENY
+			Referrer-Policy no-referrer
+		}
+		# Os arquivos de assets levam o conteudo no nome. O resto e conferido a cada abertura, para a versao nova aparecer logo.
+		@fixos {
+			path /assets/*
+			file
+		}
+		header @fixos Cache-Control "public, max-age=31536000, immutable"
+		@telas not path /assets/*
+		header @telas Cache-Control no-cache
+		# Endereco de tela, como /app/estoque, abre o index.html. Arquivo que falta em assets e 404 de verdade.
+		@abrir {
+			not path /assets/*
+			file {
+				try_files {path} /index.html
+			}
+		}
+		rewrite @abrir {file_match.relative}
+		file_server
+	}
+}

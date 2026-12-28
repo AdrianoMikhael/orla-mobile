@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+local
+mudancas
+alteracoes-imagens
+app/e2e
+app/test-results
+back/docker
+back/tests
+*.tsbuildinfo
+*.md

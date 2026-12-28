@@ -1,57 +1,73 @@
-# Orla Mobile: back-end
+# Orla Mobile
 
-API para a operação interna de uma loja de celulares e acessórios: catálogo, estoque por IMEI, vendas de balcão, caixa, compras, garantia, pedidos e chat.
+Sistema de gestão para lojas de celulares, relógios, perfumes e acessórios: estoque por IMEI, vendas de balcão, compras, garantias, clientes e caixa.
 
-**Status:** em desenvolvimento, testado com dados fictícios. Ainda não está em produção. Pagamento, entrega e e-mail usam simuladores por padrão.
+**Status:** em desenvolvimento. A versão atual está publicada em [orla-mobile.vercel.app](https://orla-mobile.vercel.app/entrar), com acesso restrito ao proprietário. Alguns ajustes ainda serão feitos.
+
+![Tela Loja, com o que pede ação agora](docs/imagens/loja.jpg)
+
+| Estoque | Vendas |
+| --- | --- |
+| ![Tela de estoque](docs/imagens/estoque.jpg) | ![Tela de vendas](docs/imagens/vendas.jpg) |
+| **Pós-venda** | **Caixa** |
+| ![Tela de pós-venda](docs/imagens/pos-venda.jpg) | ![Tela de caixa](docs/imagens/caixa.jpg) |
+
+As imagens usam dados fictícios.
+
+## O que o sistema faz
+
+- **Estoque:** produtos com IMEI saem unidade por unidade. O identificador é criptografado.
+- **Vendas:** a venda e a baixa no estoque acontecem na mesma transação. Repetir o envio após uma falha não grava duas vezes.
+- **Compras:** acompanha pedidos a fornecedores, recebimentos parciais e atrasos.
+- **Pós-venda:** controla cada etapa da garantia.
+- **Caixa:** abre e fecha turnos, compara o valor esperado com o contado e registra ocorrências.
+- **Gestão:** reúne resumo do dia, financeiro, notas internas sem valor fiscal, catálogo e auditoria.
 
 ## Tecnologias
 
-Node.js 22, TypeScript, Express 5, PostgreSQL, Prisma, Zod, Socket.IO, Redis (opcional), Docker e Vitest.
+| Parte | Ferramentas |
+| --- | --- |
+| Front-end | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query |
+| Back-end | Node.js, TypeScript, Express 5, Prisma, Zod |
+| Banco | PostgreSQL (Neon na versão publicada) |
+| Testes | Vitest e Playwright |
+| Publicação | Vercel |
 
-## O que o projeto resolve
+## Rodar no seu computador
 
-- **Estoque sem venda duplicada:** pedidos e baixas rodam em transações serializáveis, com `Idempotency-Key` para repetições seguras.
-- **Aparelhos por IMEI:** o identificador é criptografado e só os últimos caracteres aparecem nas consultas.
-- **Dinheiro sem erro de arredondamento:** valores são inteiros em centavos.
-- **Acesso por função:** atendente, gerente e proprietário, com sessões renováveis e segundo fator para o proprietário.
-- **Integrações trocáveis:** pagamento, entrega e e-mail ficam atrás de interfaces, com webhooks assinados e protegidos contra repetição.
-- **Privacidade:** exportação, exclusão e retenção de dados pessoais.
+Requer Node.js 24. O PostgreSQL vem embutido, e os dados de exemplo são criados na primeira vez.
 
-## Rodar localmente
-
-1. Suba o PostgreSQL com `docker compose up -d postgres` ou use uma instalação própria.
-2. Copie `.env.example` para `.env` e troque todos os segredos. Para `FIELD_ENCRYPTION_KEY`, gere 32 bytes aleatórios em base64.
-3. Instale e prepare o banco:
+No Windows, abra `ABRIR.cmd`. Em Mac ou Linux (não testado pela equipe):
 
 ```sh
-npm install
-npm run prisma:generate
-npm run db:migrate
-npm run db:seed
+npm --prefix back ci && npm --prefix app ci && npm --prefix local ci
+(cd back && npx prisma generate)
+npm --prefix app run build
+node local/iniciar.mjs
 ```
 
-4. Rode `npm run dev` e teste `GET http://localhost:3333/health/live`.
-
-O seed cria dados fictícios e serve só para desenvolvimento. O arquivo `.env` nunca deve ir para o Git.
+Abra http://localhost:4250. Os acessos de teste são gerados no seu computador, em `local/dados/acessos.txt`, que não vai para o Git.
 
 ## Testes
 
-| Comando | O que verifica |
-| --- | --- |
-| `npm run typecheck` | Tipos do TypeScript |
-| `npm test` | Testes unitários, sem banco |
-| `npm run test:integration` | API HTTP num PostgreSQL temporário |
-| `npm run test:load` | Sessões simultâneas disputando a última unidade |
-| `npm run test:restore` | Backup criptografado e restauração |
+```sh
+npm --prefix app run check
+npm --prefix back run typecheck
+node local/testar-back.mjs
+```
 
 ## Organização
 
-- `src/modules`: autenticação, catálogo, pedidos, estoque, compras, loja, chat, privacidade e webhooks
-- `src/integrations`: pagamento, entrega e e-mail
-- `prisma`: modelo de dados e migrações
-- `docker`: implantação e monitoramento
-- `docs`: [contrato OpenAPI](docs/openapi.json), [uso pelo front-end](docs/FRONTEND.md), [segurança](docs/SECURITY.md), [infraestrutura](docs/INFRAESTRUTURA.md) e [operação interna](docs/OPERACAO-INTERNA.md)
+- `app`: front-end. Veja o [README](app/README.md) e as [regras do produto](app/PRODUCT.md).
+- `back`: API e banco. Veja o [README](back/README.md), o [contrato OpenAPI](back/docs/openapi.json) e a [segurança](back/docs/SECURITY.md).
+- `local`: ambiente completo com dados fictícios.
+- `api` e `vercel`: publicação na Vercel.
 
 ## Autoria
 
-Back-end desenvolvido por [Adriano Mikhael](https://github.com/AdrianoMikhael) na AJL Systems. A interface do Orla Mobile é um projeto de João Lucas e não faz parte deste repositório.
+Projeto da AJL Systems.
+
+- **Back-end:** [Adriano Mikhael](https://github.com/AdrianoMikhael), com contribuições de João Lucas em clientes, pontos e desconto
+- **Front-end:** [João Lucas](https://github.com/JoaoLucasVital)
+
+Os componentes de terceiros e suas licenças estão em [THIRD_PARTY_NOTICES.md](app/THIRD_PARTY_NOTICES.md).

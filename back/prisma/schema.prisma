@@ -1,0 +1,1010 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  STAFF
+  MANAGER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  PENDING_VERIFICATION
+}
+
+enum StockTracking {
+  QUANTITY
+  SERIALIZED
+}
+
+enum InventoryIdentifierKind {
+  SERIAL
+  IMEI
+}
+
+enum InventoryUnitStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  QUARANTINE
+  SERVICE
+  LOST
+  RETURNED_TO_SUPPLIER
+}
+
+enum StockMovementType {
+  PURCHASE_RECEIPT
+  SALE_RESERVATION
+  SALE_RELEASE
+  SALE
+  RETURN
+  ADJUSTMENT
+  QUARANTINE
+  LOSS
+  DAMAGE
+  INVENTORY_COUNT
+  RECOVERY
+  SUPPLIER_RETURN
+}
+
+enum PurchaseStockOperationKind {
+  RECEIPT
+  SUPPLIER_RETURN
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  ORDERED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PACKING
+  READY_FOR_DELIVERY
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum OrderChannel {
+  ONLINE
+  COUNTER
+}
+
+enum CounterPaymentMethod {
+  CASH
+  PIX
+  CARD_DEBIT
+  CARD_CREDIT
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentActionKind {
+  CANCEL_CHECKOUT
+  REFUND
+}
+
+enum PaymentActionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  NEEDS_REVIEW
+}
+
+enum IntegrationJobKind {
+  AUTH_EMAIL
+  DELIVERY_DISPATCH
+}
+
+enum IntegrationJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  DISCARDED
+}
+
+enum OrderReturnStatus {
+  REQUESTED
+  RECEIVED
+}
+
+enum DeliveryStatus {
+  PENDING
+  QUOTED
+  REQUESTED
+  ACCEPTED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum ConversationKind {
+  SUPPORT
+  ORDER
+  INTERNAL
+}
+
+enum WarrantyType {
+  WARRANTY
+  RETURN
+}
+
+enum WarrantyStatus {
+  REQUESTED
+  AWAITING_RECEIPT
+  IN_REVIEW
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+model User {
+  id                String                    @id @default(uuid()) @db.Uuid
+  email             String                    @unique @db.VarChar(320)
+  passwordHash      String                    @db.VarChar(255)
+  name              String                    @db.VarChar(160)
+  phone             String?                   @db.VarChar(30)
+  phoneCiphertext   String?                   @db.Text
+  role              UserRole                  @default(CUSTOMER)
+  status            UserStatus                @default(PENDING_VERIFICATION)
+  emailVerifiedAt   DateTime?
+  lastLoginAt       DateTime?
+  /// Autenticador: fora de uso desde 28/12/2026. As colunas ficam para poder voltar atras.
+  mfaSecretEncrypted String?                  @db.Text
+  mfaLastUsedStep   Int?
+  mfaRecoveryHash   String?                   @db.Char(64)
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+  deletedAt         DateTime?
+  addresses         Address[]
+  refreshSessions   RefreshSession[]
+  verificationTokens EmailVerificationToken[]
+  passwordResetTokens PasswordResetToken[]
+  orders            Order[]
+  createdMovements  StockMovement[]
+  createdPurchases  PurchaseOrder[]           @relation("PurchaseCreatedBy")
+  receivedPurchases PurchaseOrder[]           @relation("PurchaseReceivedBy")
+  conversations     ConversationParticipant[]
+  messages          Message[]
+  auditLogs         AuditLog[]
+  warrantyCases     WarrantyCase[]
+  privacyConsents   PrivacyConsent[]
+  erasureRequests   PrivacyErasureRequest[]
+  cashShifts        CashShift[]
+  storeCustomers    StoreCustomer[]
+  issuedInvoices    Invoice[]                 @relation("InvoiceIssuedBy")
+  cancelledInvoices Invoice[]                 @relation("InvoiceCancelledBy")
+
+  @@index([role, status])
+  @@index([deletedAt])
+}
+
+model Address {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @db.Uuid
+  label        String?  @db.VarChar(60)
+  recipient    String?  @db.VarChar(160)
+  postalCode   String?  @db.VarChar(12)
+  street       String?  @db.VarChar(180)
+  number       String?  @db.VarChar(30)
+  complement   String?  @db.VarChar(120)
+  district     String?  @db.VarChar(120)
+  city         String?  @db.VarChar(120)
+  state        String?  @db.Char(2)
+  country      String?  @db.Char(2)
+  detailsCiphertext String? @db.Text
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model RefreshSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique @db.Char(64)
+  ipAddress  String?   @db.VarChar(64)
+  userAgent  String?   @db.VarChar(500)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  /// Papel de quando a pessoa entrou. Mudou de papel, entra de novo.
+  role       UserRole?
+  /// Do autenticador, que saiu da entrada. Fica para as sessoes antigas.
+  mfaVerifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usedTokens UsedRefreshToken[]
+
+  @@index([userId, expiresAt])
+}
+
+model EmailVerificationToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique @db.Char(64)
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model UsedRefreshToken {
+  tokenHash String         @id @db.Char(64)
+  sessionId String         @db.Uuid
+  session   RefreshSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model PasswordResetToken {
+  tokenHash String    @id @db.Char(64)
+  userId    String    @db.Uuid
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model LoginThrottle {
+  key          String   @id @db.Char(64)
+  attempts     Int
+  windowEndsAt DateTime
+
+  @@index([windowEndsAt])
+}
+
+model Category {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @db.VarChar(120)
+  slug      String    @unique @db.VarChar(140)
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id          String           @id @default(uuid()) @db.Uuid
+  categoryId  String           @db.Uuid
+  name        String           @db.VarChar(180)
+  slug        String           @unique @db.VarChar(200)
+  description String?          @db.Text
+  brand       String           @db.VarChar(120)
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
+  category    Category         @relation(fields: [categoryId], references: [id])
+  variants    ProductVariant[]
+
+  @@index([categoryId, active])
+  @@index([name])
+}
+
+model ProductVariant {
+  id              String              @id @default(uuid()) @db.Uuid
+  productId       String              @db.Uuid
+  sku             String              @unique @db.VarChar(80)
+  name            String              @db.VarChar(180)
+  priceCents      Int
+  costCents       Int
+  minStock        Int                 @default(0)
+  onHandQuantity  Int                 @default(0)
+  reservedQuantity Int                @default(0)
+  stockVersion    Int                 @default(0)
+  tracking        StockTracking       @default(QUANTITY)
+  identifierKind  InventoryIdentifierKind @default(SERIAL)
+  active          Boolean             @default(true)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  product         Product             @relation(fields: [productId], references: [id])
+  inventoryUnits  InventoryUnit[]
+  stockMovements  StockMovement[]
+  purchaseItems   PurchaseOrderItem[]
+  orderItems      OrderItem[]
+
+  @@index([productId, active])
+  @@index([onHandQuantity, minStock])
+}
+
+model InventoryUnit {
+  id                  String              @id @default(uuid()) @db.Uuid
+  variantId           String              @db.Uuid
+  encryptedIdentifier String              @db.Text
+  identifierHash      String              @unique @db.Char(64)
+  identifierLastFour  String              @db.Char(4)
+  status              InventoryUnitStatus @default(AVAILABLE)
+  sourcePurchaseItemId String?            @db.Uuid
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  variant             ProductVariant      @relation(fields: [variantId], references: [id])
+  sourcePurchaseItem  PurchaseOrderItem?  @relation(fields: [sourcePurchaseItemId], references: [id])
+  stockMovements      StockMovement[]
+  orderItems          OrderItem[]
+
+  @@index([variantId, status])
+  @@index([sourcePurchaseItemId])
+}
+
+model StockMovement {
+  id            String            @id @default(uuid()) @db.Uuid
+  variantId     String            @db.Uuid
+  unitId        String?           @db.Uuid
+  createdById   String?           @db.Uuid
+  type          StockMovementType
+  quantity      Int
+  reason        String?           @db.VarChar(300)
+  referenceType String?           @db.VarChar(60)
+  referenceId   String?           @db.VarChar(120)
+  createdAt     DateTime          @default(now())
+  variant       ProductVariant    @relation(fields: [variantId], references: [id])
+  unit          InventoryUnit?    @relation(fields: [unitId], references: [id])
+  createdBy     User?             @relation(fields: [createdById], references: [id])
+
+  @@index([variantId, createdAt])
+  @@index([referenceType, referenceId])
+  @@index([createdAt, id])
+}
+
+model Supplier {
+  id             String          @id @default(uuid()) @db.Uuid
+  name           String          @db.VarChar(180)
+  taxIdHash      String?         @unique @db.Char(64)
+  email          String?         @db.VarChar(320)
+  phone          String?         @db.VarChar(30)
+  contactCiphertext String?      @db.Text
+  active         Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  purchaseOrders PurchaseOrder[]
+}
+
+model PurchaseOrder {
+  id           String              @id @default(uuid()) @db.Uuid
+  number       String              @unique @db.VarChar(40)
+  supplierId   String              @db.Uuid
+  status       PurchaseOrderStatus @default(DRAFT)
+  expectedAt   DateTime?
+  receivedAt   DateTime?
+  createdById  String              @db.Uuid
+  receivedById String?             @db.Uuid
+  notes        String?             @db.Text
+  notesCiphertext String?           @db.Text
+  creationKey    String?            @db.Char(64)
+  creationHash   String?            @db.Char(64)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  supplier     Supplier            @relation(fields: [supplierId], references: [id])
+  createdBy    User                @relation("PurchaseCreatedBy", fields: [createdById], references: [id])
+  receivedBy   User?               @relation("PurchaseReceivedBy", fields: [receivedById], references: [id])
+  items        PurchaseOrderItem[]
+  stockOperations PurchaseStockOperation[]
+
+  @@index([supplierId, status])
+  @@index([createdAt, id])
+  @@unique([createdById, creationKey])
+}
+
+model PurchaseOrderItem {
+  id              String          @id @default(uuid()) @db.Uuid
+  purchaseOrderId String          @db.Uuid
+  variantId       String          @db.Uuid
+  orderedQuantity Int
+  receivedQuantity Int            @default(0)
+  returnedQuantity Int            @default(0)
+  unitCostCents   Int
+  purchaseOrder   PurchaseOrder   @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  variant         ProductVariant  @relation(fields: [variantId], references: [id])
+  inventoryUnits  InventoryUnit[]
+
+  @@unique([purchaseOrderId, variantId])
+  @@index([variantId])
+}
+
+model PurchaseStockOperation {
+  id           String                     @id @default(uuid()) @db.Uuid
+  purchaseId   String                     @db.Uuid
+  kind         PurchaseStockOperationKind
+  key          String                     @db.VarChar(128)
+  requestHash  String                     @db.Char(64)
+  createdAt    DateTime                   @default(now())
+  purchase     PurchaseOrder              @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  @@unique([purchaseId, kind, key])
+}
+
+model Order {
+  id                 String       @id @default(uuid()) @db.Uuid
+  number             String       @unique @db.VarChar(40)
+  userId             String       @db.Uuid
+  status             OrderStatus  @default(PENDING_PAYMENT)
+  channel            OrderChannel @default(ONLINE)
+  currency           String       @default("BRL") @db.Char(3)
+  subtotalCents      Int
+  discountCents      Int          @default(0)
+  shippingCents      Int          @default(0)
+  totalCents         Int
+  addressSnapshot    Json?
+  addressCiphertext  String?      @db.Text
+  idempotencyKey     String       @db.VarChar(120)
+  requestHash        String?      @db.Char(64)
+  expiresAt          DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  cancelledAt        DateTime?
+  user               User         @relation(fields: [userId], references: [id])
+  items              OrderItem[]
+  payment            Payment?
+  delivery           Delivery?
+  conversation       Conversation?
+  warrantyCases      WarrantyCase[]
+  statusHistory      OrderStatusHistory[]
+  returnRequest      OrderReturn?
+  cashMovements      CashMovement[]
+  customerId         String?      @db.Uuid
+  customer           StoreCustomer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  loyaltyEntries     LoyaltyEntry[]
+  invoices           Invoice[]
+
+  @@index([customerId, createdAt, id])
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([status, expiresAt])
+  @@index([createdAt, id])
+  @@index([channel, createdAt, id])
+}
+
+model OrderStatusHistory {
+  id          BigInt       @id @default(autoincrement())
+  orderId     String       @db.Uuid
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  reason      String       @db.VarChar(60)
+  actorUserId String?      @db.Uuid
+  createdAt   DateTime     @default(now())
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, id])
+}
+
+model OrderReturn {
+  orderId      String            @id @db.Uuid
+  status       OrderReturnStatus @default(REQUESTED)
+  reason       String            @db.VarChar(300)
+  reasonCiphertext String?       @db.Text
+  requestedAt  DateTime          @default(now())
+  receivedAt   DateTime?
+  receivedById String?           @db.Uuid
+  order        Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model OrderItem {
+  id               String          @id @default(uuid()) @db.Uuid
+  orderId          String          @db.Uuid
+  variantId        String          @db.Uuid
+  unitId           String?         @db.Uuid
+  productName      String          @db.VarChar(180)
+  variantName      String          @db.VarChar(180)
+  sku              String          @db.VarChar(80)
+  unitPriceCents   Int
+  quantity         Int
+  totalCents       Int
+  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant          ProductVariant  @relation(fields: [variantId], references: [id])
+  unit             InventoryUnit?  @relation(fields: [unitId], references: [id])
+  warrantyCases    WarrantyCase[]
+  refundItems      CashRefundItem[]
+
+  @@index([orderId])
+  @@index([variantId])
+  @@index([sku, orderId])
+}
+
+model Payment {
+  id           String        @id @default(uuid()) @db.Uuid
+  orderId      String        @unique @db.Uuid
+  provider     String        @db.VarChar(60)
+  externalId   String?       @db.VarChar(180)
+  status       PaymentStatus @default(PENDING)
+  amountCents  Int
+  checkoutUrl  String?       @db.Text
+  metadata     Json?
+  paidAt       DateTime?
+  refundedAt   DateTime?
+  counterMethod CounterPaymentMethod?
+  lastWebhookAt DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actions      PaymentAction[]
+
+  @@unique([provider, externalId])
+  @@index([status, createdAt])
+  @@index([paidAt, id])
+  @@index([refundedAt, id])
+}
+
+model PaymentAction {
+  id            String              @id @default(uuid()) @db.Uuid
+  paymentId     String              @db.Uuid
+  kind          PaymentActionKind
+  status        PaymentActionStatus @default(PENDING)
+  attempts      Int                 @default(0)
+  nextAttemptAt DateTime            @default(now())
+  leaseId       String?             @db.Uuid
+  leaseUntil    DateTime?
+  completedAt   DateTime?
+  payment       Payment             @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@unique([paymentId, kind])
+  @@index([status, nextAttemptAt])
+  @@index([status, leaseUntil])
+}
+
+enum CashMovementKind {
+  RECEIPT
+  REFUND
+}
+
+enum ReturnDisposition {
+  RESTOCK
+  QUARANTINE
+}
+
+enum CashDiscrepancyResolution {
+  RECORDED
+  REVERSED
+}
+
+model CashShift {
+  id               String   @id @default(uuid()) @db.Uuid
+  cashierId        String   @db.Uuid
+  openingCashCents Int
+  openedAt         DateTime @default(now())
+  closedAt         DateTime?
+  counted          Json?
+  expected         Json?
+  reviewedAt       DateTime?
+  cashier          User @relation(fields: [cashierId], references: [id])
+  movements        CashMovement[]
+  discrepancies    CashDiscrepancy[]
+
+  @@index([cashierId, openedAt])
+}
+
+model CashMovement {
+  id                String @id @default(uuid()) @db.Uuid
+  shiftId           String @db.Uuid
+  orderId           String @db.Uuid
+  kind              CashMovementKind
+  method            CounterPaymentMethod
+  amountCents       Int
+  referenceHash     String? @unique @db.Char(64)
+  referenceLastFour String? @db.VarChar(4)
+  operationHash     String? @db.Char(64)
+  requestHash       String? @db.Char(64)
+  reasonCiphertext  String? @db.Text
+  createdAt         DateTime @default(now())
+  shift             CashShift @relation(fields: [shiftId], references: [id])
+  order             Order @relation(fields: [orderId], references: [id])
+  refundItems       CashRefundItem[]
+  resolvedDiscrepancy CashDiscrepancy?
+  loyaltyEntry      LoyaltyEntry?
+
+  @@index([shiftId, method, kind])
+  @@index([createdAt, id])
+  @@unique([orderId, operationHash])
+}
+
+model CashRefundItem {
+  movementId  String @db.Uuid
+  orderItemId String @db.Uuid
+  quantity    Int
+  disposition ReturnDisposition
+  movement    CashMovement @relation(fields: [movementId], references: [id])
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id])
+
+  @@id([movementId, orderItemId])
+  @@index([orderItemId])
+}
+
+model CashDiscrepancy {
+  id                String @id @default(uuid()) @db.Uuid
+  shiftId           String @db.Uuid
+  method            CounterPaymentMethod
+  amountCents       Int
+  referenceHash     String @unique @db.Char(64)
+  referenceLastFour String @db.VarChar(4)
+  createdAt         DateTime @default(now())
+  resolvedAt        DateTime?
+  resolution        CashDiscrepancyResolution?
+  movementId        String? @unique @db.Uuid
+  shift             CashShift @relation(fields: [shiftId], references: [id])
+  movement          CashMovement? @relation(fields: [movementId], references: [id])
+
+  @@index([shiftId, createdAt])
+}
+
+model IntegrationJob {
+  id                String               @id @default(uuid()) @db.Uuid
+  kind              IntegrationJobKind
+  status            IntegrationJobStatus @default(PENDING)
+  provider          String               @db.VarChar(60)
+  key               String               @db.VarChar(120)
+  referenceId       String               @db.Uuid
+  payloadCiphertext String?              @db.Text
+  attempts          Int                  @default(0)
+  nextAttemptAt     DateTime             @default(now())
+  expiresAt         DateTime?
+  leaseId           String?              @db.Uuid
+  leaseUntil        DateTime?
+  lastErrorCode     String?              @db.VarChar(60)
+  createdAt         DateTime             @default(now())
+  finishedAt        DateTime?
+
+  @@unique([kind, key])
+  @@index([status, nextAttemptAt])
+  @@index([status, expiresAt])
+  @@index([status, leaseUntil])
+}
+
+model Delivery {
+  id           String         @id @default(uuid()) @db.Uuid
+  orderId      String         @unique @db.Uuid
+  provider     String         @db.VarChar(60)
+  externalId   String?        @db.VarChar(180)
+  status       DeliveryStatus @default(PENDING)
+  quoteCents   Int?
+  trackingUrl  String?        @db.Text
+  metadata     Json?
+  requestedAt  DateTime?
+  deliveredAt  DateTime?
+  lastWebhookAt DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, externalId])
+  @@index([status, createdAt])
+}
+
+model Conversation {
+  id           String                    @id @default(uuid()) @db.Uuid
+  kind         ConversationKind          @default(SUPPORT)
+  orderId      String?                   @unique @db.Uuid
+  title        String?                   @db.VarChar(180)
+  titleCiphertext String?                @db.Text
+  createdById  String?                   @db.Uuid
+  closedAt     DateTime?
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  order        Order?                    @relation(fields: [orderId], references: [id])
+  participants ConversationParticipant[]
+  messages     Message[]
+  @@index([createdById])
+}
+
+model ConversationParticipant {
+  conversationId String       @db.Uuid
+  userId         String       @db.Uuid
+  joinedAt       DateTime     @default(now())
+  lastReadAt     DateTime?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId, joinedAt])
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  senderId       String       @db.Uuid
+  body           String?      @db.VarChar(4000)
+  bodyCiphertext String?      @db.Text
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+}
+
+model WarrantyCase {
+  id          String         @id @default(uuid()) @db.Uuid
+  orderId     String         @db.Uuid
+  orderItemId String         @db.Uuid
+  userId      String         @db.Uuid
+  type        WarrantyType
+  status      WarrantyStatus @default(REQUESTED)
+  reason      String         @db.VarChar(1000)
+  resolution  String?        @db.VarChar(1000)
+  reasonCiphertext String?   @db.Text
+  resolutionCiphertext String? @db.Text
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  closedAt    DateTime?
+  order       Order          @relation(fields: [orderId], references: [id])
+  orderItem   OrderItem      @relation(fields: [orderItemId], references: [id])
+  user        User           @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+  @@index([orderId])
+}
+
+enum WebhookChannel {
+  PAYMENT
+  DELIVERY
+}
+
+enum WebhookStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+enum WebhookAttemptOutcome {
+  PROCESSING
+  APPLIED
+  IGNORED
+  RETRY
+  FAILED
+}
+
+model WebhookEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  provider    String    @db.VarChar(60)
+  channel     WebhookChannel @default(PAYMENT)
+  externalId  String    @db.VarChar(180)
+  type        String    @db.VarChar(120)
+  payload     Json
+  payloadHash String?   @db.Char(64)
+  status      WebhookStatus @default(PENDING)
+  occurredAt  DateTime?
+  attempts    Int       @default(0)
+  duplicateCount Int   @default(0)
+  conflictCount Int    @default(0)
+  manualRetries Int    @default(0)
+  nextAttemptAt DateTime @default(now())
+  leaseId     String?   @db.Uuid
+  leaseUntil  DateTime?
+  processedAt DateTime?
+  error       String?   @db.Text
+  result      String?   @db.VarChar(80)
+  createdAt   DateTime  @default(now())
+  attemptHistory WebhookAttempt[]
+
+  @@unique([channel, provider, externalId])
+  @@index([processedAt, createdAt])
+  @@index([status, nextAttemptAt])
+  @@index([status, leaseUntil])
+}
+
+model WebhookAttempt {
+  id          String                @id @default(uuid()) @db.Uuid
+  eventId     String                @db.Uuid
+  number      Int
+  outcome     WebhookAttemptOutcome @default(PROCESSING)
+  code        String?               @db.VarChar(80)
+  startedAt   DateTime              @default(now())
+  finishedAt  DateTime?
+  event       WebhookEvent          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, number])
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(uuid()) @db.Uuid
+  scope        String   @db.VarChar(120)
+  key          String   @db.VarChar(120)
+  requestHash  String   @db.Char(64)
+  statusCode   Int?
+  response     Json?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@unique([scope, key])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id          BigInt   @id @default(autoincrement())
+  actorUserId String?  @db.Uuid
+  action      String   @db.VarChar(120)
+  entity      String   @db.VarChar(80)
+  entityId    String?  @db.VarChar(120)
+  ipAddress   String?  @db.VarChar(64)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  actor       User?    @relation(fields: [actorUserId], references: [id])
+
+  @@index([entity, entityId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+enum PrivacyPurpose {
+  MARKETING_EMAIL
+}
+
+enum PrivacyErasureStatus {
+  REQUESTED
+  DEFERRED
+  COMPLETED
+}
+
+enum PrivacyErasureReason {
+  ACTIVE_OPERATIONS
+  LEGAL_HOLD
+}
+
+model PrivacyConsent {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @db.Uuid
+  purpose       PrivacyPurpose
+  granted       Boolean
+  noticeVersion String         @db.VarChar(60)
+  createdAt     DateTime       @default(now())
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt])
+}
+
+model PrivacyErasureRequest {
+  id             String                @id @default(uuid()) @db.Uuid
+  userId         String                @db.Uuid
+  status         PrivacyErasureStatus  @default(REQUESTED)
+  reason         PrivacyErasureReason?
+  requestedAt    DateTime              @default(now())
+  reviewedAt     DateTime?
+  completedAt    DateTime?
+  user           User                  @relation(fields: [userId], references: [id])
+
+  @@index([userId, requestedAt])
+  @@index([status, requestedAt])
+}
+
+// Cliente cadastrado no balcao. Nao e uma conta de acesso (User com papel CUSTOMER).
+model StoreCustomer {
+  id                String         @id @default(uuid()) @db.Uuid
+  name              String         @db.VarChar(160)
+  searchName        String         @db.VarChar(160)
+  contactCiphertext String?        @db.Text
+  phoneHash         String?        @unique @db.Char(64)
+  phoneLastFour     String?        @db.VarChar(4)
+  /// So existe junto do contato inteiro: ter CPF quer dizer cadastro completo.
+  cpfHash           String?        @unique @db.Char(64)
+  cpfLastFour       String?        @db.VarChar(4)
+  createdById       String?        @db.Uuid
+  idempotencyKey    String?        @db.Char(64)
+  requestHash       String?        @db.Char(64)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  erasedAt          DateTime?
+  createdBy         User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  orders            Order[]
+  loyaltyEntries    LoyaltyEntry[]
+
+  @@unique([createdById, idempotencyKey])
+  @@index([createdAt, id])
+}
+
+enum LoyaltyEntryKind {
+  EARN
+  REVERSE
+}
+
+// Extrato de pontos. O saldo e sempre a soma destes registros.
+model LoyaltyEntry {
+  id         String           @id @default(uuid()) @db.Uuid
+  customerId String           @db.Uuid
+  orderId    String           @db.Uuid
+  movementId String?          @unique @db.Uuid
+  kind       LoyaltyEntryKind
+  points     Int
+  createdAt  DateTime         @default(now())
+  customer   StoreCustomer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  order      Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  movement   CashMovement?    @relation(fields: [movementId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, createdAt, id])
+  @@index([orderId])
+}
+
+/// Dados da loja que saem na nota. Uma linha so, que tambem guarda o ultimo numero usado.
+model StoreProfile {
+  id                Int      @id @default(1)
+  legalName         String?  @db.VarChar(160)
+  tradeName         String?  @db.VarChar(160)
+  taxId             String?  @db.VarChar(14)
+  stateRegistration String?  @db.VarChar(20)
+  phone             String?  @db.VarChar(20)
+  address           Json?
+  lastInvoiceNumber Int      @default(0)
+  updatedAt         DateTime @updatedAt
+}
+
+enum InvoiceStatus {
+  ISSUED
+  CANCELLED
+}
+
+/// Situacao no governo. So AUTHORIZED tem valor fiscal.
+enum FiscalStatus {
+  NOT_REQUESTED
+  PENDING
+  AUTHORIZED
+  REJECTED
+  CANCELLED
+}
+
+model Invoice {
+  id                  String        @id @default(uuid()) @db.Uuid
+  series              Int           @default(1)
+  number              Int
+  orderId             String        @db.Uuid
+  /// Igual a orderId enquanto a nota vale. Fica nulo ao cancelar, para a venda poder ter outra.
+  activeOrderId       String?       @unique @db.Uuid
+  status              InvoiceStatus @default(ISSUED)
+  /// Dados da loja no momento da emissao.
+  issuer              Json
+  recipientCiphertext String?       @db.Text
+  recipientKind       String?       @db.VarChar(4)
+  recipientLastFour   String?       @db.VarChar(4)
+  issuedById          String        @db.Uuid
+  issuedAt            DateTime      @default(now())
+  cancelledById       String?       @db.Uuid
+  cancelledAt         DateTime?
+  cancelReason        String?       @db.VarChar(300)
+  fiscalStatus        FiscalStatus  @default(NOT_REQUESTED)
+  fiscalProvider      String?       @db.VarChar(60)
+  fiscalAccessKey     String?       @unique @db.Char(44)
+  fiscalProtocol      String?       @db.VarChar(60)
+  fiscalUrl           String?       @db.Text
+  fiscalCode          String?       @db.VarChar(60)
+  fiscalMessage       String?       @db.VarChar(300)
+  fiscalRequestedAt   DateTime?
+  fiscalAuthorizedAt  DateTime?
+  order               Order         @relation(fields: [orderId], references: [id])
+  issuedBy            User          @relation("InvoiceIssuedBy", fields: [issuedById], references: [id])
+  cancelledBy         User?         @relation("InvoiceCancelledBy", fields: [cancelledById], references: [id])
+
+  @@unique([series, number])
+  @@index([issuedAt, id])
+  @@index([orderId])
+}

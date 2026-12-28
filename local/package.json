@@ -1,0 +1,15 @@
+{
+  "name": "orla-local",
+  "private": true,
+  "type": "module",
+  "description": "Ambiente local completo da Orla (banco embutido, back e front).",
+  "scripts": {
+    "iniciar": "node iniciar.mjs",
+    "so-back": "node iniciar.mjs --so-back",
+    "parar": "node iniciar.mjs --parar",
+    "testar-back": "node testar-back.mjs"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  }
+}

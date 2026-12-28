@@ -1,0 +1,95 @@
+import type { Dashboard, SaleDetail, StockMovementPage } from '../src/api/types'
+import { api, authorization, cart, confirm, dialog, ends, expect, go, main, openShift, slide, stock, test } from './apoio'
+
+test('Pix só com um toque: vai para a venda, o painel e as saídas do estoque', async ({ as }) => {
+  const page = await as('socio')
+  await openShift(page)
+  const pix = async () => (await api<Dashboard>(page, '/admin/dashboard')).methodsToday.find((m) => m.method === 'PIX')?.receivedCents ?? 0
+  const before = await cart(page, 'ORL-CABO-USBC-1M', 2)
+  const received = await pix()
+  await main(page).getByText('Pix', { exact: true }).click()
+  await slide(main(page), 'Deslize para concluir')
+  await page.waitForURL(ends, { timeout: 15_000 })
+  const sale = await api<SaleDetail>(page, `/store/sales/${page.url().split('/').at(-1)}`)
+  expect(sale.payment).toMatchObject({ status: 'PAID', counterMethod: 'PIX' })
+  expect(await pix()).toBe(received + sale.totalCents)
+  await go(page, '/app/gestao')
+  await expect(main(page).getByRole('heading', { name: 'Formas de pagamento hoje' })).toBeVisible()
+
+  await go(page, '/app/estoque/movimentos')
+  const row = main(page).getByRole('link', { name: /Cabo USB-C 1 m, Preto/ }).first()
+  await expect(row).toContainText('Venda')
+  await expect(row).toContainText('−2')
+  await main(page).getByRole('tab', { name: 'Entrou' }).or(main(page).getByText('Entrou', { exact: true })).first().click()
+  await expect(page).toHaveURL(/ver=entrou/)
+  await go(page, '/app/estoque/movimentos')
+  await main(page).getByRole('link', { name: /Cabo USB-C 1 m, Preto/ }).first().click()
+  await expect(page).toHaveURL(new RegExp(`/app/vendas/${sale.id}$`))
+
+  await go(page, `/app/estoque/${before.id}`)
+  await expect(main(page).getByRole('heading', { name: 'Entradas e saídas' })).toBeVisible()
+  const reply = await page.request.get(`/api/v1/admin/inventory/movements?variantId=${before.id}&limit=1`, { headers: { authorization: authorization(page) } })
+  expect(((await reply.json()) as StockMovementPage).data[0]).toMatchObject({ quantity: -2, type: 'SALE' })
+  expect((await stock(page, before.sku)).availableQuantity).toBe(before.availableQuantity - 2)
+})
+
+test('nada de pedido online nas telas', async ({ as }) => {
+  for (const papel of ['socio', 'proprietario'] as const) {
+    const page = await as(papel)
+    const online: string[] = []
+    page.on('request', (r) => { if (r.url().includes('ONLINE') || /\/api\/v1\/(orders|chat|admin\/orders)/.test(r.url())) online.push(r.url()) })
+    for (const path of ['/app/loja', '/app/vendas', '/app/gestao']) {
+      await go(page, path)
+      await expect(main(page).getByText(/online/i)).toHaveCount(0)
+      await expect(main(page).getByText('Pedidos', { exact: true })).toHaveCount(0)
+    }
+    expect(online).toEqual([])
+  }
+})
+
+test('nota: dados da loja, emissão com o CPF do cadastro, impressão e cancelamento', async ({ as }) => {
+  test.setTimeout(90_000)
+  const page = await as('proprietario')
+  await openShift(page)
+  await go(page, '/app/gestao?aba=notas')
+  await main(page).getByRole('button', { name: /dados da loja$/ }).click()
+  const fill = (label: string, value: string) => dialog(page).getByLabel(label, { exact: false }).first().fill(value)
+  await fill('Razão social', 'Orla Exemplo Ltda')
+  await fill('CNPJ', '11.222.333/0001-82')
+  for (const [label, value] of [['Rua', 'Rua do Exemplo'], ['Número', '100'], ['Bairro', 'Centro'], ['Cidade', 'Maceió'], ['Estado', 'AL'], ['CEP', '57000-000']]) await dialog(page).getByRole('textbox', { name: label, exact: true }).fill(value)
+  await dialog(page).getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog(page).getByText(/Confira o CNPJ/)).toBeVisible()
+  await fill('CNPJ', '11.222.333/0001-81')
+  await confirm(page, /^(Salvar|Tentar de novo)$/)
+  await expect(main(page).getByText('CNPJ 11.222.333/0001-81')).toBeVisible()
+
+  await cart(page, 'ORL-CABO-USBC-1M', 1)
+  await main(page).getByText('Cartão de crédito', { exact: true }).click()
+  await slide(main(page), 'Deslize para concluir')
+  await page.waitForURL(ends, { timeout: 15_000 })
+  const sale = page.url()
+  await main(page).getByRole('button', { name: 'Emitir nota' }).click()
+  await expect(dialog(page).getByText('A nota sai com o CPF do cadastro, final 04-00.')).toBeVisible()
+  await dialog(page).getByLabel('CNPJ').fill('529.982.247-25')
+  await dialog(page).getByRole('button', { name: 'Emitir nota' }).click()
+  await expect(dialog(page).getByText(/Aqui, só CNPJ/)).toBeVisible()
+  await dialog(page).getByLabel('CNPJ').fill('')
+  await confirm(page, 'Emitir nota')
+  await page.waitForURL(/\/app\/vendas\/notas\/[0-9a-f-]{36}$/, { timeout: 15_000 })
+  const paper = page.getByRole('article')
+  await expect(paper).toContainText('Cartão de crédito')
+  await expect(paper).toContainText('***.***.*04-00')
+  await expect(paper).not.toContainText('456.789')
+  await expect(paper).toContainText('Documento sem valor fiscal')
+  await page.emulateMedia({ media: 'print' })
+  await expect(paper).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Nota fiscal do governo' })).toBeHidden()
+  await page.emulateMedia({ media: null })
+
+  await main(page).getByRole('button', { name: 'Cancelar nota' }).click()
+  await dialog(page).getByLabel('Motivo').fill('CPF digitado errado no balcão')
+  await confirm(page, 'Cancelar nota')
+  await expect(paper).toContainText('NOTA CANCELADA')
+  await page.goto(sale)
+  await expect(main(page).getByRole('button', { name: 'Emitir nota' })).toBeVisible()
+})

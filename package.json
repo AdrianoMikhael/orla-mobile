@@ -1,69 +1,7 @@
 {
-  "name": "orla-backend",
-  "version": "0.1.0",
+  "name": "orla",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22"
-  },
-  "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.json",
-    "start": "node dist/src/start.js",
-    "config:check": "node dist/src/start.js --check-config",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "test:integration": "node tests/run-integration.mjs",
-    "test:load": "node tests/run-integration.mjs --load",
-    "test:restore": "node tests/run-integration.mjs --restore",
-    "test:monitoring": "node tests/monitoring-stack.mjs",
-    "test:watch": "vitest",
-    "auth:create-owner": "tsx prisma/create-owner.ts",
-    "auth:enroll-admin": "tsx prisma/enroll-admin-mfa.ts",
-    "auth:recover-admin": "tsx prisma/recover-admin-mfa.ts",
-    "prisma:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts",
-    "privacy:backfill": "tsx prisma/privacy-backfill.ts",
-    "privacy:retention": "tsx prisma/privacy-retention.ts",
-    "db:studio": "prisma studio"
-  },
-  "dependencies": {
-    "@prisma/client": "^6.19.0",
-    "@prometheus-io/client": "^0.16.1",
-    "argon2": "^0.44.0",
-    "cookie-parser": "^1.4.7",
-    "cors": "^2.8.5",
-    "dotenv": "^17.2.3",
-    "express": "^5.1.0",
-    "express-rate-limit": "^8.2.1",
-    "helmet": "^8.1.0",
-    "jose": "^6.1.2",
-    "otplib": "^13.6.0",
-    "pino": "^9.14.0",
-    "pino-http": "^10.5.0",
-    "rate-limit-redis": "^4.3.1",
-    "redis": "^5.12.5",
-    "socket.io": "^4.8.1",
-    "zod": "^4.1.13"
-  },
-  "devDependencies": {
-    "@types/cookie-parser": "^1.4.10",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.5",
-    "@types/node": "^22.19.1",
-    "prisma": "^6.19.0",
-    "socket.io-client": "4.8",
-    "supertest": "^7.1.4",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.15"
-  },
-  "overrides": {
-    "@prisma/config": {
-      "deepmerge-ts": "8.0.0",
-      "effect": "3.22.1"
-    }
-  }
+  "description": "Raiz da publicacao na Vercel. As dependencias ficam em back/ e app/.",
+  "engines": { "node": "24.x" }
 }

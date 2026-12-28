@@ -3,6 +3,10 @@ dist/
 .env
 .env.*
 !.env.example
+.vercel/
+local/dados*/
 coverage/
+test-results/
+playwright-report/
 *.log
 .DS_Store

@@ -1,7 +1,0 @@
-{
-	admin off
-}
-
-https://{$ORLA_API_HOST} {
-	reverse_proxy api:3333
-}

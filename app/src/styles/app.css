@@ -1,0 +1,357 @@
+/*
+ * As classes próprias ficam em `orla`, não em `components`: o kit de vidro injeta um estilo com
+ * `@layer components` no início do <head>, o que põe essa camada antes de `base`.
+ */
+@layer theme, base, orla, components, utilities;
+@import 'tailwindcss';
+@import './arte.css';
+
+/* O kit usa `dark:`. O produto é claro: sem isto, o sistema em modo escuro mudaria só o vidro. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --topo: 84px;
+  --font-titulo: 'Gabarito Variable', 'Onest Variable', sans-serif;
+  --font-sans: 'Onest Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+
+  --color-fundo: #f3f6fb;
+  --color-superficie: #ffffff;
+  --color-sulco: #e2e9f4;
+  --color-tinta: #14213a;
+  --color-tinta-2: #55637a;
+  --color-azul: #2455c7;
+  --color-azul-texto: #1f4bb3;
+  --color-azul-luz: #86b0ff;
+  --color-azul-claro: #dfe9fd;
+  --color-marca: #b83a4b;
+  --color-linha: #d5deec;
+  --color-borda: #74829a;
+  --color-ok: #26704f;
+  --color-ok-claro: #e0f1e7;
+  --color-perigo: #a3243b;
+  --color-perigo-claro: #f8e0df;
+  --color-atencao: #8a4b0c;
+  --color-atencao-claro: #fbe9d3;
+
+  --radius-campo: 16px;
+  --radius-painel: 28px;
+
+  --shadow-flutua: 0 1px 2px rgb(20 33 58 / 0.1), 0 18px 48px -12px rgb(20 33 58 / 0.35);
+}
+
+@layer base {
+  html {
+    background: var(--color-fundo);
+    color: var(--color-tinta);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 80px;
+  }
+  /* O halo do vidro passa um pouco da borda do botão; não pode criar rolagem de lado. */
+  #root {
+    overflow-x: clip;
+  }
+  body {
+    overflow-wrap: break-word;
+    min-height: 100dvh;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-titulo);
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a, button, input, select, textarea, [tabindex] {
+    &:focus-visible {
+      outline: 2px solid var(--color-azul-texto);
+      outline-offset: 2px;
+    }
+  }
+  /* Recebe foco ao trocar de rota, só para leitores de tela anunciarem a tela. */
+  .escuro :is(a, button, select):focus-visible {
+    outline-color: var(--color-azul-luz);
+  }
+  :is(h1, h2)[tabindex='-1']:focus-visible {
+    outline: none;
+  }
+  button:not(:disabled), select, label:has(input[type='checkbox'], input[type='radio']) {
+    cursor: pointer;
+  }
+}
+
+@layer orla {
+  .nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .modelo {
+    font-family: var(--font-titulo);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  /* Tampo: o traço que abre cada grupo. */
+  .tampo {
+    border-top: 2px solid var(--color-tinta);
+  }
+
+  /* Palco: o alto de cada tela, escuro, onde o aparelho aparece. A navegação flutua sobre ele. */
+  .palco {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-fundo);
+    background:
+      radial-gradient(90% 120% at 82% 8%, #2a4c93 0%, transparent 62%),
+      radial-gradient(70% 90% at 8% 100%, #1c2f5e 0%, transparent 60%),
+      #0c1730;
+    border-radius: 0 0 36px 36px;
+  }
+  .faixa {
+    scrollbar-width: none;
+  }
+
+  /* Caminho do registro: um ponto por etapa, com a etapa atual em destaque. */
+  .trilha {
+    --cor: currentColor;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    & .ponto {
+      display: grid;
+      width: 8px;
+      height: 8px;
+      place-items: center;
+      border-radius: 99px;
+      background: color-mix(in oklab, var(--cor) 22%, transparent);
+      & svg { width: 13px; height: 13px; }
+    }
+    & [data-ponto='feito'] .ponto { background: var(--color-azul-luz); }
+    & [data-ponto='agora'] .ponto { width: 24px; height: 24px; background: var(--color-azul-luz); color: var(--color-tinta); }
+    &[data-parada] [data-ponto='agora'] .ponto { background: #e58a80; }
+    &.grande {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 0;
+      align-items: start;
+      & li { position: relative; display: grid; justify-items: center; gap: 7px; text-align: center; font-size: 13px; line-height: 1.2; }
+      & li + li::before { content: ''; position: absolute; top: 19px; right: calc(50% + 24px); left: calc(-50% + 24px); height: 2px; border-radius: 2px; background: color-mix(in oklab, var(--cor) 20%, transparent); }
+      & li:is([data-ponto='feito'], [data-ponto='agora'])::before { background: var(--color-azul-luz); }
+      & .ponto { width: 40px; height: 40px; }
+      & .ponto svg { width: 19px; height: 19px; }
+      & [data-ponto='feito'] .ponto { background: color-mix(in oklab, var(--color-azul-luz) 30%, transparent); }
+      & [data-ponto='agora'] .ponto { width: 40px; height: 40px; box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-azul-luz) 24%, transparent); }
+      & [data-ponto='agora'] .nome { font-weight: 650; }
+      & [data-ponto='falta'] .nome { opacity: 0.72; }
+      container-type: inline-size;
+      & .nome { white-space: nowrap; }
+      @container (max-width: 440px) {
+        & li { font-size: 11px; letter-spacing: -0.01em; }
+      }
+      /* Coluna estreita do tablet: só a etapa atual mostra o nome. */
+      @container (max-width: 310px) {
+        & .ponto, & [data-ponto='agora'] .ponto { width: 30px; height: 30px; }
+        & li + li::before { top: 14px; right: calc(50% + 17px); left: calc(-50% + 17px); }
+        & [data-ponto]:not([data-ponto='agora']) .nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      }
+    }
+  }
+
+  /* Cápsula de vidro escuro da navegação: legível sobre o palco e sobre o papel. */
+  .capsula {
+    background: rgb(16 28 58 / 0.78);
+    border: 1px solid rgb(255 255 255 / 0.13);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 10px 30px -10px rgb(3 9 24 / 0.55);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+
+  /* Letras dos títulos: uma onda curta, da primeira à última. */
+  .letra {
+    display: inline-block;
+    animation: letra 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* Traço inclinado da marca. Só no "agora" da cronologia. */
+  .tela {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 14px;
+    height: 9px;
+    background: var(--color-marca);
+    clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%);
+  }
+
+  /* Régua do tempo parado: cada passo é um dia, o traço é o limite da etapa. */
+  .regua {
+    position: relative;
+    display: block;
+    width: 84px;
+    height: 6px;
+    border-radius: 3px;
+    background: color-mix(in oklab, currentColor 16%, transparent);
+    & > i {
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      background: var(--color-tinta-2);
+    }
+    & > i.excesso {
+      background: repeating-linear-gradient(115deg, var(--color-perigo) 0 3px, var(--color-perigo-claro) 3px 5px);
+    }
+    & > b {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: var(--color-tinta);
+    }
+  }
+
+  /* Uma caixa por unidade física: cheia está reservada a um pedido, vazada está livre. */
+  .unidade {
+    width: 14px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1.5px solid var(--color-tinta);
+    &[data-presa='true'] {
+      background: var(--color-tinta);
+    }
+  }
+
+  .campo {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 18px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-tinta);
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borda);
+    border-radius: 24px;
+    transition: border-color 140ms;
+    &::placeholder {
+      color: var(--color-tinta-2);
+      opacity: 0.85;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--color-azul-texto);
+      outline-offset: 0;
+      border-color: transparent;
+    }
+    &[aria-invalid='true'] {
+      border-color: var(--color-perigo);
+      box-shadow: inset 0 0 0 1px var(--color-perigo);
+    }
+    &:disabled, &[readonly] {
+      background: var(--color-fundo);
+      color: var(--color-tinta-2);
+    }
+  }
+  /* Cresce com o texto; sem suporte, vale o número de linhas. */
+  textarea.campo {
+    field-sizing: content;
+    min-height: calc(3lh + 22px);
+  }
+  /* Rótulos das abas do kit: o cinza padrão não chega a 4,5:1 sobre este fundo. */
+  .abas-vidro {
+    --color-neutral-500: #45536e;
+    --color-neutral-900: var(--color-tinta);
+    & [role='radio']::after {
+      content: '';
+      position: absolute;
+      inset: -4px 0;
+    }
+  }
+}
+
+/* Rótulos dos controles do kit no tamanho do texto da tela, com área de toque inteira. */
+.marca {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  & > div { align-items: center; }
+  & label > span:first-child { font-size: 15px; line-height: 1.35; color: inherit; }
+  & label > span + span { font-size: 13px; color: var(--color-tinta-2); }
+  & label { color: var(--color-tinta); }
+  & button::after { content: ''; position: absolute; inset: -12px; }
+}
+.escuro .marca label { color: var(--color-fundo); }
+.campo-vidro > div { width: 100%; gap: 6px; }
+
+/* Fim de um fluxo: a página vira atrás de uma onda, então o painel sai de uma vez. */
+html[data-virada] .painel, html[data-virada] .painel-fundo { transition: none !important; }
+
+@keyframes letra { from { opacity: 0; filter: blur(10px); transform: translateY(0.35em); } }
+
+/* O brilho do kit deixa o rótulo do deslize em cinza-claro; aqui ele parte de um tom legível. */
+[role='slider'] .motion-safe\:text-neutral-400 { color: #5b6a86; }
+
+/* O anel do kit é azul; aqui o foco usa a cor da marca. */
+[data-glass-host]:focus-visible, [data-glass-host] :focus-visible {
+  --tw-ring-color: var(--color-azul-texto);
+}
+
+/* A barra fixa mora no palco, que é uma pilha à parte: sem isto, o conteúdo passa por cima dela. */
+.palco:has(.barra-acao) { z-index: 20; }
+
+/* Com o teclado aberto no celular, a barra de ação sai da frente do campo. */
+@media (max-width: 767px) {
+  body:has(textarea:focus, input:not([type='checkbox'], [type='radio']):focus) .barra-acao {
+    display: none;
+  }
+}
+
+.so-impressao {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  .letra {
+    animation: none !important;
+  }
+}
+
+@page {
+  margin: 13mm;
+}
+@media print {
+  html, body {
+    background: #fff;
+    font-size: 10.5pt;
+  }
+  .nao-imprime {
+    display: none !important;
+  }
+  .so-impressao {
+    display: block !important;
+  }
+  .inteiro {
+    break-inside: avoid;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/* Menu da conta: com o vidro, o kit esvazia o botão enquanto o menu está aberto. Aqui o nome continua à vista. */
+[data-conta] [data-glass-anchor][data-glass-morphing] > :not(canvas) { filter: none !important; }
+[data-conta] [data-glass-anchor][data-glass-morphing] :is([data-glass-char], svg) { opacity: 1 !important; }
+
+/* Busca: nome e detalhe inteiros, em até duas linhas, e a sugestão só aparece quando cabe (a que não cabe cai para a linha de baixo, escondida). */
+[data-busca] span.block.truncate { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+[data-busca] input ~ span:has(> .invisible:first-child + span) { flex-wrap: wrap; align-content: flex-start; }
+[data-busca] input ~ span > .invisible:not(.absolute) { height: 100%; align-content: center; }
+[data-busca] input ~ span > .invisible + span + span { margin-left: 0.35em; }
+/* A cor é do campo, e o vidro só a pinta: com ou sem ele, a busca é igual em todas as telas. */
+[data-busca] [data-glass-host] { background-color: #fff; color: var(--color-tinta); }
+.escuro [data-busca] [data-glass-host] { background-color: #12203f; color: #fff; }
+[data-busca] [role='option'] .text-xs { opacity: 0.75; }
