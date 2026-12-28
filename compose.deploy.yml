@@ -1,0 +1,167 @@
+name: orla-${ORLA_ENVIRONMENT:?set ORLA_ENVIRONMENT}
+
+services:
+  proxy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    environment:
+      ORLA_API_HOST: ${ORLA_API_HOST:?set ORLA_API_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      ingress:
+        ipv4_address: ${ORLA_PROXY_IP:?set ORLA_PROXY_IP}
+      edge:
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      ORLA_ENVIRONMENT: ${ORLA_ENVIRONMENT}
+      TRUSTED_PROXY_IP: ${ORLA_PROXY_IP}
+      API_BASE_URL: https://${ORLA_API_HOST}
+      REDIS_CA_FILE: /run/secrets/internal_ca
+      DOTENV_CONFIG_PATH: /run/secrets/api_env
+      PORT: "3333"
+    secrets: [internal_ca, api_env]
+    networks: [ingress, data, egress]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3333/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    build:
+      context: .
+      target: build
+    command: ["sh", "-ec", "node --env-file=/run/secrets/migrate_env node_modules/prisma/build/index.js migrate deploy && node --env-file=/run/secrets/migrate_env /orla/grants.mjs"]
+    volumes:
+      - ./docker/deploy/grants.mjs:/orla/grants.mjs:ro
+    secrets: [internal_ca, migrate_env]
+    networks: [data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    entrypoint: ["sh", "/orla/postgres-entrypoint.sh"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: orla
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_admin
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=peer"
+    secrets: [pg_admin, pg_migrate, pg_app, pg_backup, pg_cert, pg_key]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/deploy:/orla:ro
+      - ./docker/deploy/postgres-roles.sh:/docker-entrypoint-initdb.d/10-orla-roles.sh:ro
+    tmpfs: [/run/orla-pg]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "orla_app", "-d", "orla"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    entrypoint: ["sh", "/orla/redis-entrypoint.sh"]
+    secrets: [internal_ca, redis_acl, redis_cert, redis_key]
+    volumes:
+      - ./docker/deploy:/orla:ro
+    tmpfs: [/run/orla-redis]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -h redis --tls --cacert /run/secrets/internal_ca PING 2>/dev/null | grep -q '^NOAUTH'"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backup:
+    build:
+      context: .
+      dockerfile: docker/deploy/backup.Dockerfile
+    restart: unless-stopped
+    command: ["schedule"]
+    environment:
+      PGHOST: postgres
+      PGUSER: orla_backup
+      PGDATABASE: orla
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /run/secrets/internal_ca
+      PGPASSWORD_FILE: /run/secrets/pg_backup
+      ORLA_BACKUP_DIR: /backups
+      ORLA_BACKUP_CERT: /run/secrets/backup_recipient
+      ORLA_BACKUP_INTERVAL_HOURS: ${ORLA_BACKUP_INTERVAL_HOURS:-24}
+    secrets: [internal_ca, pg_backup, backup_recipient]
+    volumes:
+      - type: bind
+        source: ${ORLA_BACKUP_DIR:?set ORLA_BACKUP_DIR}
+        target: /backups
+        bind:
+          create_host_path: false
+    networks: [data]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+networks:
+  ingress:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${ORLA_PROXY_SUBNET:?set ORLA_PROXY_SUBNET}
+  data:
+    internal: true
+  edge:
+  egress:
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+
+secrets:
+  api_env:
+    file: ${ORLA_RUNTIME_ENV_FILE:?set ORLA_RUNTIME_ENV_FILE}
+  migrate_env:
+    file: ${ORLA_MIGRATE_ENV_FILE:?set ORLA_MIGRATE_ENV_FILE}
+  internal_ca:
+    file: ${ORLA_SECRET_DIR:?set ORLA_SECRET_DIR}/internal-ca.crt
+  pg_admin:
+    file: ${ORLA_SECRET_DIR}/pg-admin
+  pg_migrate:
+    file: ${ORLA_SECRET_DIR}/pg-migrate
+  pg_app:
+    file: ${ORLA_SECRET_DIR}/pg-app
+  pg_backup:
+    file: ${ORLA_SECRET_DIR}/pg-backup
+  pg_cert:
+    file: ${ORLA_SECRET_DIR}/postgres.crt
+  pg_key:
+    file: ${ORLA_SECRET_DIR}/postgres.key
+  redis_acl:
+    file: ${ORLA_SECRET_DIR}/redis.acl
+  redis_cert:
+    file: ${ORLA_SECRET_DIR}/redis.crt
+  redis_key:
+    file: ${ORLA_SECRET_DIR}/redis.key
+  backup_recipient:
+    file: ${ORLA_SECRET_DIR}/backup-recipient.crt

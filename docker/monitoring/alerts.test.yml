@@ -1,0 +1,88 @@
+rule_files: [alerts.yml]
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="orla-api",instance="api:9464"}'
+        values: '0x12'
+      - series: 'orla_postgres_collection_up{job="orla-api"}'
+        values: '0x12'
+      - series: 'orla_redis_up{job="orla-api"}'
+        values: '0x12'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: OrlaPostgresUnavailable
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: OrlaPostgresUnavailable
+        exp_alerts:
+          - exp_labels: {job: orla-api, severity: critical, component: postgres}
+            exp_annotations: {summary: "A coleta do PostgreSQL falhou repetidamente."}
+      - eval_time: 2m
+        alertname: OrlaApiUnavailable
+        exp_alerts:
+          - exp_labels: {job: orla-api, instance: "api:9464", severity: critical, component: api}
+            exp_annotations: {summary: "Prometheus não consegue coletar métricas da API."}
+      - eval_time: 2m
+        alertname: OrlaRedisUnavailable
+        exp_alerts:
+          - exp_labels: {job: orla-api, severity: critical, component: redis}
+            exp_annotations: {summary: "Redis indisponível para limites de requisição e workers."}
+
+  - interval: 15s
+    input_series:
+      - series: 'orla_http_requests_total{group="orders",status_class="5xx"}'
+        values: '0+2x24'
+      - series: 'orla_http_requests_total{group="orders",status_class="2xx"}'
+        values: '0+15x24'
+      - series: 'orla_queue_oldest_ready_seconds{queue="DELIVERY_DISPATCH"}'
+        values: '160x24'
+      - series: 'orla_queue_items{queue="PAYMENT_ACTION",state="NEEDS_REVIEW"}'
+        values: '1x24'
+      - series: 'orla_webhook_received_total{channel="PAYMENT",outcome="conflict"}'
+        values: '0 0 0 1x21'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: OrlaHighApiErrors
+        exp_alerts:
+          - exp_labels: {severity: critical, component: api}
+            exp_annotations: {summary: "Mais de 5% das requisições falharam em uma janela de cinco minutos."}
+      - eval_time: 4m
+        alertname: OrlaQueueDelayed
+        exp_alerts:
+          - exp_labels: {queue: DELIVERY_DISPATCH, severity: warning, component: queue}
+            exp_annotations: {summary: "Há uma tarefa elegível atrasada por mais de dois minutos."}
+      - eval_time: 4m
+        alertname: OrlaPaymentNeedsReview
+        exp_alerts:
+          - exp_labels: {queue: PAYMENT_ACTION, state: NEEDS_REVIEW, severity: critical, component: payment}
+            exp_annotations: {summary: "Há uma operação de pagamento aguardando revisão manual."}
+      - eval_time: 4m
+        alertname: OrlaWebhookConflict
+        exp_alerts:
+          - exp_labels: {channel: PAYMENT, severity: warning, component: webhook}
+            exp_annotations: {summary: "Chegaram conteúdos diferentes para a mesma referência de webhook."}
+
+  - interval: 1m
+    input_series:
+      - series: 'orla_http_requests_total{group="orders",status_class="5xx"}'
+        values: '0 1x12'
+      - series: 'orla_low_stock_variants'
+        values: '2x12'
+      - series: 'orla_business_incidents_total{kind="delivery_failed"}'
+        values: '0 0 0 1x9'
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: OrlaHighApiErrors
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: OrlaLowStock
+        exp_alerts:
+          - exp_labels: {severity: warning, component: inventory}
+            exp_annotations: {summary: "Há variantes ativas no estoque mínimo ou abaixo dele."}
+      - eval_time: 11m
+        alertname: OrlaDeliveryFailed
+        exp_alerts:
+          - exp_labels: {kind: delivery_failed, severity: warning, component: delivery}
+            exp_annotations: {summary: "O provedor confirmou uma falha de entrega."}

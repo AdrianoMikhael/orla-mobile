@@ -1,0 +1,103 @@
+services:
+  api:
+    environment:
+      METRICS_PORT: "9464"
+      METRICS_TOKEN_FILE: /run/secrets/metrics_token
+    secrets: [metrics_token]
+    networks: [observability]
+    logging:
+      driver: syslog
+      options:
+        syslog-address: udp://127.0.0.1:1514
+        syslog-format: rfc5424micro
+        tag: orla-api
+        mode: non-blocking
+        max-buffer-size: 4m
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    group_add: ["1000"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=15d", "--storage.tsdb.retention.size=4GB"]
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [observability]
+    secrets: [metrics_token]
+    volumes:
+      - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    restart: unless-stopped
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager"]
+    ports: ["127.0.0.1:9093:9093"]
+    networks: [observability]
+    volumes:
+      - ./docker/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+
+  alert-sink:
+    image: node:22-alpine
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["node", "/orla/mock-alerts.mjs"]
+    networks: [observability]
+    volumes:
+      - ./docker/monitoring/mock-alerts.mjs:/orla/mock-alerts.mjs:ro
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    command: ["run", "--disable-reporting", "--storage.path=/var/lib/alloy", "/etc/alloy/config.alloy"]
+    environment:
+      ORLA_ENVIRONMENT: ${ORLA_ENVIRONMENT}
+    ports: ["127.0.0.1:1514:1514/udp"]
+    networks: [observability]
+    volumes:
+      - ./docker/monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy_data:/var/lib/alloy
+
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    networks: [observability]
+    volumes:
+      - ./docker/monitoring/loki.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    restart: unless-stopped
+    group_add: ["1000"]
+    ports: ["127.0.0.1:3001:3000"]
+    networks: [observability]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    secrets: [grafana_admin]
+    volumes:
+      - ./docker/monitoring/grafana:/etc/grafana/provisioning:ro
+      - ./docker/monitoring/dashboards:/var/lib/grafana/orla-dashboards:ro
+      - grafana_data:/var/lib/grafana
+
+networks:
+  observability:
+    internal: true
+
+volumes:
+  prometheus_data:
+  alertmanager_data:
+  alloy_data:
+  loki_data:
+  grafana_data:
+
+secrets:
+  metrics_token:
+    file: ${ORLA_SECRET_DIR:?set ORLA_SECRET_DIR}/metrics-token
+  grafana_admin:
+    file: ${ORLA_SECRET_DIR}/grafana-admin

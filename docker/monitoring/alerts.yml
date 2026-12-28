@@ -1,0 +1,88 @@
+groups:
+  - name: orla-operations
+    rules:
+      - alert: OrlaApiUnavailable
+        expr: up{job="orla-api"} == 0
+        for: 1m
+        labels: {severity: critical, component: api}
+        annotations: {summary: "Prometheus não consegue coletar métricas da API."}
+      - alert: OrlaHighApiErrors
+        expr: |
+          (sum(increase(orla_http_requests_total{status_class="5xx",group!="health"}[5m]))
+            / sum(increase(orla_http_requests_total{group!="health"}[5m]))) > 0.05
+          and sum(increase(orla_http_requests_total{group!="health"}[5m])) >= 20
+        for: 2m
+        labels: {severity: critical, component: api}
+        annotations: {summary: "Mais de 5% das requisições falharam em uma janela de cinco minutos."}
+      - alert: OrlaApiSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le, group) (rate(orla_http_request_duration_seconds_bucket{group!="health"}[5m]))) > 1
+          and on (group) sum by (group) (increase(orla_http_request_duration_seconds_count{group!="health"}[5m])) >= 20
+        for: 5m
+        labels: {severity: warning, component: api}
+        annotations: {summary: "O percentil 95 de latência passou de um segundo."}
+      - alert: OrlaNodeMemoryHigh
+        expr: orla_process_resident_memory_bytes > 536870912
+        for: 10m
+        labels: {severity: warning, component: api}
+        annotations: {summary: "O processo da API usa mais de 512 MiB de memória residente."}
+      - alert: OrlaPostgresUnavailable
+        expr: orla_postgres_collection_up == 0
+        for: 1m
+        labels: {severity: critical, component: postgres}
+        annotations: {summary: "A coleta do PostgreSQL falhou repetidamente."}
+      - alert: OrlaPostgresConnectionsHigh
+        expr: orla_postgres_stats{measure="connections"} / ignoring(measure) orla_postgres_stats{measure="connection_limit"} > 0.8
+        for: 5m
+        labels: {severity: warning, component: postgres}
+        annotations: {summary: "As conexões do banco ultrapassaram 80% do limite."}
+      - alert: OrlaRedisUnavailable
+        expr: orla_redis_up == 0
+        for: 1m
+        labels: {severity: critical, component: redis}
+        annotations: {summary: "Redis indisponível para limites de requisição e workers."}
+      - alert: OrlaQueueDelayed
+        expr: orla_queue_oldest_ready_seconds > 120
+        for: 2m
+        labels: {severity: warning, component: queue}
+        annotations: {summary: "Há uma tarefa elegível atrasada por mais de dois minutos."}
+      - alert: OrlaQueueFailures
+        expr: sum by (queue) (increase(orla_queue_attempts_total{outcome="FAILED"}[10m])) >= 3
+        for: 1m
+        labels: {severity: warning, component: queue}
+        annotations: {summary: "Uma fila registrou pelo menos três falhas definitivas em dez minutos."}
+      - alert: OrlaPaymentNeedsReview
+        expr: orla_queue_items{queue="PAYMENT_ACTION",state="NEEDS_REVIEW"} > 0
+        for: 1m
+        labels: {severity: critical, component: payment}
+        annotations: {summary: "Há uma operação de pagamento aguardando revisão manual."}
+      - alert: OrlaCheckoutOrQuoteFailures
+        expr: sum by (operation) (increase(orla_provider_requests_total{outcome="error"}[10m])) >= 3
+        for: 1m
+        labels: {severity: critical, component: checkout}
+        annotations: {summary: "Houve falhas repetidas na cotação ou na criação do checkout."}
+      - alert: OrlaDeliveryFailed
+        expr: increase(orla_business_incidents_total{kind="delivery_failed"}[15m]) > 0
+        for: 30s
+        labels: {severity: warning, component: delivery}
+        annotations: {summary: "O provedor confirmou uma falha de entrega."}
+      - alert: OrlaWebhookConflict
+        expr: sum by (channel) (increase(orla_webhook_received_total{outcome="conflict"}[10m])) > 0
+        for: 30s
+        labels: {severity: warning, component: webhook}
+        annotations: {summary: "Chegaram conteúdos diferentes para a mesma referência de webhook."}
+      - alert: OrlaWebhookInvalidSignatures
+        expr: sum by (channel) (increase(orla_webhook_received_total{outcome="invalid_signature"}[5m])) >= 10
+        for: 1m
+        labels: {severity: warning, component: webhook}
+        annotations: {summary: "O canal recebeu assinaturas inválidas repetidas."}
+      - alert: OrlaLowStock
+        expr: orla_low_stock_variants > 0
+        for: 10m
+        labels: {severity: warning, component: inventory}
+        annotations: {summary: "Há variantes ativas no estoque mínimo ou abaixo dele."}
+      - alert: OrlaExpiredReservations
+        expr: orla_expired_order_reservations > 0
+        for: 3m
+        labels: {severity: warning, component: inventory}
+        annotations: {summary: "Existem reservas vencidas aguardando liberação."}

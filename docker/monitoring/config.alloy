@@ -1,0 +1,40 @@
+logging {
+  destination = "stderr"
+}
+
+loki.source.syslog "orla_api" {
+  listener {
+    address = "0.0.0.0:1514"
+    protocol = "udp"
+    syslog_format = "rfc5424"
+    labels = {
+      service = "orla-api",
+      environment = sys.env("ORLA_ENVIRONMENT"),
+    }
+  }
+  forward_to = [loki.process.api.receiver]
+}
+
+loki.process "api" {
+  stage.json {
+    drop_malformed = true
+    expressions = { producer = "service" }
+  }
+  stage.labels {
+    values = { producer = "" }
+  }
+  stage.match {
+    selector = "{service=\"orla-api\",producer!=\"orla-api\"}"
+    action = "drop"
+  }
+  stage.label_drop {
+    values = ["producer"]
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "uid": "orla-operacao",
+  "title": "Orla — Operação",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "API · requisições por segundo",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "orla-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (status_class) (rate(orla_http_requests_total{group!="health"}[5m]))", "legendFormat": "{{status_class}}" }]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "API · latência p95 em segundos",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "orla-prometheus" },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, group) (rate(orla_http_request_duration_seconds_bucket{group!="health"}[5m])))", "legendFormat": "{{group}}" }]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "PostgreSQL · conexões e coleta",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "orla-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "orla_postgres_stats{measure=~"connections|connection_limit"}", "legendFormat": "{{measure}}" },
+        { "refId": "B", "expr": "orla_postgres_collection_up", "legendFormat": "coleta disponível" },
+        { "refId": "C", "expr": "orla_redis_up", "legendFormat": "Redis disponível" }
+      ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Filas · pendências, execução e revisão",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "orla-prometheus" },
+      "targets": [{ "refId": "A", "expr": "orla_queue_items", "legendFormat": "{{queue}} · {{state}}" }]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Webhooks · eventos recebidos em cinco minutos",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "orla-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (channel, outcome) (increase(orla_webhook_received_total[5m]))", "legendFormat": "{{channel}} · {{outcome}}" }]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Estoque · mínimo e reservas vencidas",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "orla-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "orla_low_stock_variants", "legendFormat": "variantes no mínimo" },
+        { "refId": "B", "expr": "orla_expired_order_reservations", "legendFormat": "reservas vencidas" }
+      ]
+    },
+    {
+      "id": 7, "type": "logs", "title": "Logs da API",
+      "gridPos": { "x": 0, "y": 24, "w": 24, "h": 10 },
+      "datasource": { "type": "loki", "uid": "orla-loki" },
+      "targets": [{ "refId": "A", "expr": "{service="orla-api"}" }]
+    }
+  ]
+}

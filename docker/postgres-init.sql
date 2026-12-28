@@ -1,0 +1,1 @@
+CREATE DATABASE orla_shadow OWNER orla ENCODING 'UTF8' TEMPLATE template0;
