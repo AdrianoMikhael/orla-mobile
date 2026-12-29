@@ -15,7 +15,7 @@ const app = createApp();
 let lastRun = 0;
 
 export default function handler(request: IncomingMessage, response: ServerResponse) {
-  const sendsMail = /^\/api\/v1\/auth\/[a-z-]*password/.test(request.url ?? "");
+  const sendsMail = /^\/api\/v1\/auth\/(?:login|signup|[a-z-]*password)/.test(request.url ?? "");
   if (env.EMAIL_PROVIDER !== "none" && (sendsMail || Date.now() - lastRun > 30_000)) {
     lastRun = Date.now();
     waitUntil(new Promise<void>((resolve) => { response.once("close", resolve); })

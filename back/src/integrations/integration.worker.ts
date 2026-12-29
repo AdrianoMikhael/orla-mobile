@@ -20,6 +20,7 @@ const emailPayload = z.discriminatedUnion("purpose", [
     token: z.string().regex(/^[A-Za-z0-9_-]{64}$/),
   }),
   z.object({ purpose: z.literal("password-changed") }),
+  z.object({ purpose: z.literal("access-code"), challengeId: z.uuid(), code: z.string().regex(/^\d{6}$/) }),
 ]);
 const dispatchPayload = z.object({ packageWeight: z.enum(["1kg", "5kg", "10kg"]).optional() });
 const destinationSchema = z.object({
@@ -54,10 +55,28 @@ async function sendPasswordNotice(job: IntegrationJob) {
   return true;
 }
 
+async function sendAccessCode(job: IntegrationJob, { challengeId, code }: { challengeId: string; code: string }) {
+  const challenge = await prisma.loginChallenge.findFirst({
+    where: { id: challengeId, userId: job.referenceId, usedAt: null, expiresAt: { gt: new Date() } },
+    select: { purpose: true, user: { select: { email: true, status: true, deletedAt: true, role: true } } },
+  });
+  const signup = challenge?.purpose === "SIGNUP";
+  if (!challenge || challenge.user.deletedAt || !canSignIn(challenge.user.role)
+    || challenge.user.status !== (signup ? "PENDING_VERIFICATION" : "ACTIVE")) return false;
+  await withDeadline((signal) => emailGateway.send({
+    to: challenge.user.email, messageId: job.id, signal,
+    subject: signup ? "Codigo para criar sua conta na Orla" : "Codigo para entrar na Orla",
+    text: `Seu codigo: ${code}\n\nEle vale por 10 minutos e serve uma unica vez. Nao passe para ninguem.\n\n`
+      + (signup ? "Se voce nao pediu uma conta, ignore esta mensagem." : `Se nao foi voce, alguem sabe a sua senha. Troque agora: ${env.frontendUrls[0]}/esqueci`),
+  }), env.INTEGRATION_TIMEOUT_MS);
+  return true;
+}
+
 async function sendAuthEmail(job: IntegrationJob, payload: unknown) {
   if (job.provider !== emailGateway.name) throw new GatewayError("NOT_CONFIGURED");
   const message = providerResult(emailPayload, payload);
   if (message.purpose === "password-changed") return sendPasswordNotice(job);
+  if (message.purpose === "access-code") return sendAccessCode(job, message);
   const { purpose, token } = message;
   const tokenHash = sha256(token);
   const eligibility = { tokenHash, userId: job.referenceId, usedAt: null, expiresAt: { gt: new Date() } };

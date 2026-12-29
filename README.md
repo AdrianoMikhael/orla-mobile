@@ -61,7 +61,7 @@ node local/testar-back.mjs
 - `app`: front-end. Veja o [README](app/README.md) e as [regras do produto](app/PRODUCT.md).
 - `back`: API e banco. Veja o [README](back/README.md), o [contrato OpenAPI](back/docs/openapi.json) e a [segurança](back/docs/SECURITY.md).
 - `local`: ambiente completo com dados fictícios.
-- `api` e `vercel`: publicação na Vercel.
+- `api` e `vercel`: publicação na Vercel. Veja o [passo a passo](back/docs/VERCEL.md).
 
 ## Autoria
 

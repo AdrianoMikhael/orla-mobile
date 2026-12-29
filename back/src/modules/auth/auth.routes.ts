@@ -1,14 +1,16 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { Router } from "express";
+import { Router, type Response } from "express";
 import { env } from "../../config/env.js";
 import { readBearerToken, requireAuth } from "../../middlewares/auth.js";
 import { AppError } from "../../middlewares/errors.js";
 import { validate } from "../../middlewares/validate.js";
 import { changePassword, requestPasswordReset, resetPassword } from "./auth.password.js";
+import { confirmCode, type Challenge } from "./auth.codes.js";
+import { signup, signupStatus } from "./auth.signup.js";
 import { login, register, verifyEmail } from "./auth.service.js";
 import { checkSessionOrigin, refreshCookieName, refreshCookieOptions } from "./auth.cookies.js";
-import { logout, refresh } from "./auth.sessions.js";
-import { changePasswordSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, sessionToken, verifyEmailSchema } from "./auth.schemas.js";
+import { logout, refresh, type startSession } from "./auth.sessions.js";
+import { changePasswordSchema, confirmCodeSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, sessionToken, signupSchema, verifyEmailSchema } from "./auth.schemas.js";
 import { loginRetryAfter } from "./auth.throttle.js";
 import { readAccessProfile } from "./auth.tokens.js";
 import { acceptStaffInvitation } from "./auth.staff.js";
@@ -39,6 +41,26 @@ if (env.STAFF_ACCESS_ENABLED) {
   });
 }
 
+type Entered = Awaited<ReturnType<typeof startSession>> & { user: object };
+function openSession(response: Response, result: Entered) {
+  response.cookie(refreshCookieName, result.refreshToken, { ...refreshCookieOptions, expires: result.expiresAt });
+  response.json({ data: { accessToken: result.accessToken, user: result.user } });
+}
+const askCode = (response: Response, { challengeId, expiresAt }: Challenge) =>
+  response.status(202).json({ data: { codeRequired: true, challengeId, expiresAt } });
+
+authRouter.get("/signup", async (_request, response) => {
+  response.json({ data: await signupStatus() });
+});
+
+authRouter.post("/signup", checkSessionOrigin, validate(signupSchema), async (request, response) => {
+  askCode(response, await signup({ ...request.body, ipAddress: request.ip }));
+});
+
+authRouter.post("/confirm-code", checkSessionOrigin, validate(confirmCodeSchema), async (request, response) => {
+  openSession(response, await confirmCode({ ...request.body, ipAddress: request.ip, userAgent: request.get("user-agent") }));
+});
+
 authRouter.post("/login", checkSessionOrigin, validate(loginSchema), async (request, response) => {
   const retryAfter = await loginRetryAfter(request.body.email);
   if (retryAfter !== null) {
@@ -50,8 +72,8 @@ authRouter.post("/login", checkSessionOrigin, validate(loginSchema), async (requ
     ipAddress: request.ip,
     userAgent: request.get("user-agent"),
   });
-  response.cookie(refreshCookieName, result.refreshToken, { ...refreshCookieOptions, expires: result.expiresAt });
-  response.json({ data: { accessToken: result.accessToken, user: result.user } });
+  if (result.challenge) return void askCode(response, result.challenge);
+  openSession(response, result);
 });
 
 authRouter.get("/me", async (request, response) => {

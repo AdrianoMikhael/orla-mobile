@@ -61,6 +61,16 @@ describe("Validação de produção", () => {
     expect(parseEnvironment({ ...fixture(), AUTH_COOKIE_SAME_SITE: "none" }).AUTH_COOKIE_SAME_SITE).toBe("none");
   });
 
+  it("aceita a Brevo com a chave de API e recusa chave de SMTP ou codigo da loja fraco", () => {
+    const secret = randomBytes(32).toString("hex");
+    const brevo = { ...fixture(), EMAIL_PROVIDER: "brevo", BREVO_API_KEY: `xkeysib-${secret}`, GMAIL_REFRESH_TOKEN: "" };
+    expect(parseEnvironment(brevo).loginCode).toBe(true);
+    expect(() => parseEnvironment({ ...brevo, BREVO_API_KEY: `xsmtpsib-${secret}` })).toThrow("BREVO_API_KEY");
+    expect(() => parseEnvironment({ ...brevo, BREVO_API_KEY: "" })).toThrow("BREVO_API_KEY");
+    expect(() => parseEnvironment({ ...brevo, EMAIL_FROM: "loja@localhost.local" })).toThrow("EMAIL_FROM");
+    expect(() => parseEnvironment({ ...brevo, SIGNUP_CODE: "1234" })).toThrow("SIGNUP_CODE");
+  });
+
   it("bloqueia o seed de exemplo no perfil de produção antes de tentar conectar", () => {
     const pathname = fileURLToPath(new URL("../../prisma/seed.ts", import.meta.url));
     const result = spawnSync(process.execPath, ["--import", "tsx", pathname], {

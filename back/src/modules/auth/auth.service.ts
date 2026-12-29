@@ -6,6 +6,8 @@ import { randomToken, sha256 } from "../../lib/crypto.js";
 import { prisma } from "../../lib/prisma.js";
 import { sealPersonalData } from "../../lib/privacy.crypto.js";
 import { AppError } from "../../middlewares/errors.js";
+import { issueCode } from "./auth.codes.js";
+import { env } from "../../config/env.js";
 import { startSession } from "./auth.sessions.js";
 import { auditAuth, hashPassword, isActive, lockAuthUser, publicUser } from "./auth.shared.js";
 import { canSignIn } from "./auth.roles.js";
@@ -84,6 +86,7 @@ export async function login(input: {
       return deny(new AppError(403, "USER_NOT_ACTIVE", "Confirme o e-mail ou contate o suporte."), "inactive");
     }
 
+    if (env.loginCode) return { challenge: await issueCode(tx, user.id, "LOGIN") };
     await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     const session = await startSession(tx, {
       userId: user.id, role: user.role, ipAddress: input.ipAddress, userAgent: input.userAgent,

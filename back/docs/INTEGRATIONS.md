@@ -11,6 +11,7 @@ Para testar códigos de e-mail manualmente no próprio computador, use `NODE_ENV
 | Serviço | Adaptador | Configuração reservada |
 | --- | --- | --- |
 | Pagamento | `stripe` | `PAYMENT_API_KEY`, `PAYMENT_CHECKOUT_SUCCESS_URL`, `PAYMENT_CHECKOUT_CANCEL_URL`, `PAYMENT_WEBHOOK_SECRET` |
+| E-mail | `brevo` | `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME` |
 | E-mail | `gmail` | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `EMAIL_FROM` |
 | Entrega | `99` | `DELIVERY_99_CLIENT_ID`, `DELIVERY_99_CLIENT_SECRET`, `DELIVERY_99_PICKUP_JSON`, `DELIVERY_99_VEHICLE_TYPE`, `DELIVERY_WEBHOOK_SECRET` |
 | Entrega | `gami` | Ponto de extensão reservado até obter o contrato técnico da Gâmi. |
@@ -20,6 +21,8 @@ Para testar códigos de e-mail manualmente no próprio computador, use `NODE_ENV
 O adaptador Stripe cria uma sessão de checkout hospedada em BRL com o valor calculado pelo Orla. O ID do pedido é a referência da sessão e a base da chave de idempotência na criação. O cancelamento expira a sessão. O reembolso verifica o valor e a moeda antes de usar o PaymentIntent da sessão e mantém a referência da operação durante as retentativas. [Checkout Stripe](https://docs.stripe.com/api/checkout/sessions/create), [reembolsos Stripe](https://docs.stripe.com/api/refunds/create)
 
 ### E-mail
+
+A Brevo recebe a mensagem em `POST /v3/smtp/email`. Use a chave de API, que começa com `xkeysib-`, e um remetente verificado na conta. Se o bloqueio de IPs desconhecidos estiver ligado na Brevo, ele recusa servidores sem IP fixo, como os da Vercel. Uma retentativa pode gerar outra cópia da mensagem; o código dela continua de uso único. [Envio pela Brevo](https://developers.brevo.com/reference/send-transac-email)
 
 O Gmail usa OAuth2 e envia MIME com uma identificação de mensagem estável nas retentativas. Na homologação, use uma caixa autorizada a enviar em nome de `EMAIL_FROM` e autorize o escopo `gmail.send`. O Gmail pode aceitar uma mensagem mesmo quando o cliente perde a resposta. O código de autenticação permanece de uso único se uma retentativa gerar outra cópia. [Envio de mensagens no Gmail](https://developers.google.com/workspace/gmail/api/guides/sending)
 

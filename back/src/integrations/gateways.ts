@@ -3,6 +3,7 @@ import { storeDevelopmentMail } from "./dev-mailbox.js";
 import type { DeliveryGateway, EmailGateway, PaymentGateway } from "./contracts.js";
 import { NinetyNineDeliveryGateway } from "./delivery.99.js";
 import { GamiDeliveryGateway } from "./delivery.gami.js";
+import { BrevoGateway } from "./email.brevo.js";
 import { GmailGateway } from "./email.gmail.js";
 import { MockDeliveryGateway, MockEmailGateway, MockPaymentGateway } from "./mocks.js";
 import { StripePaymentGateway } from "./payment.stripe.js";
@@ -30,6 +31,7 @@ export const deliveryGateway: DeliveryGateway =
   { name: env.DELIVERY_PROVIDER, quote: unavailable, request: unavailable };
 
 export const emailGateway: EmailGateway =
+  env.EMAIL_PROVIDER === "brevo" ? new BrevoGateway({ apiKey: env.BREVO_API_KEY, from: env.EMAIL_FROM, fromName: env.EMAIL_FROM_NAME }) :
   env.EMAIL_PROVIDER === "gmail" ? new GmailGateway({
     clientId: env.GMAIL_CLIENT_ID, clientSecret: env.GMAIL_CLIENT_SECRET, refreshToken: env.GMAIL_REFRESH_TOKEN,
     from: env.EMAIL_FROM,

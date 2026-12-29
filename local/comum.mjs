@@ -67,6 +67,9 @@ export function ambienteBack() {
     DEV_MAILBOX_ENABLED: "true",
     DEV_MAILBOX_FILE: arquivo("emails.txt"),
     STAFF_ACCESS_ENABLED: "false",
+    // As contas de exemplo entram direto. Para ver o código por e-mail, crie os dados primeiro, reinicie com LOGIN_CODE_ENABLED=true e leia emails.txt.
+    LOGIN_CODE_ENABLED: process.env.LOGIN_CODE_ENABLED || "false",
+    SIGNUP_CODE: process.env.SIGNUP_CODE || "",
   };
 }
 

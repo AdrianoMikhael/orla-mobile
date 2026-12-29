@@ -19,6 +19,16 @@ export function queueAuthEmail(tx: Prisma.TransactionClient, input: {
   });
 }
 
+export function queueAccessCode(tx: Prisma.TransactionClient, input: { userId: string; challengeId: string; code: string; expiresAt: Date }) {
+  return tx.integrationJob.create({
+    data: {
+      kind: "AUTH_EMAIL", provider: emailGateway.name, key: `access-code:${input.challengeId}`,
+      referenceId: input.userId, expiresAt: input.expiresAt, nextAttemptAt: new Date(),
+      payloadCiphertext: encryptField(JSON.stringify({ purpose: "access-code", challengeId: input.challengeId, code: input.code })),
+    },
+  });
+}
+
 /** Avisa o dono da conta que a senha mudou: se nao foi ele, da tempo de agir. */
 export function queuePasswordNotice(tx: Prisma.TransactionClient, userId: string) {
   if (emailGateway.name === "none") return;

@@ -64,7 +64,7 @@ export function productionIssues(
   const expected = {
     ...(online && { PAYMENT_PROVIDER: [production ? "stripe" : "mock"], DELIVERY_PROVIDER: [production ? "99" : "mock"] }),
     // "none": sem envio. Tudo funciona, menos recuperar a senha, que avisa em vez de fingir que enviou.
-    EMAIL_PROVIDER: production ? ["gmail", "none"] : ["mock", "gmail", "none"],
+    EMAIL_PROVIDER: production ? ["brevo", "gmail", "none"] : ["mock", "brevo", "gmail", "none"],
   };
   for (const [field, accepted] of Object.entries(expected)) {
     if (!accepted.includes(settings[field as keyof typeof expected])) issues.push(`${field} precisa ser ${accepted.join(" ou ")} em ${settings.ORLA_ENVIRONMENT}.`);
@@ -142,11 +142,17 @@ export function productionIssues(
     }
   }
 
+  if (settings.SIGNUP_CODE && !strongSecret(settings.SIGNUP_CODE, 16)) issues.push("SIGNUP_CODE precisa ter pelo menos 16 caracteres aleatorios.");
+  if (["brevo", "gmail"].includes(settings.EMAIL_PROVIDER) && !publicDomain(settings.EMAIL_FROM.split("@").at(-1)!)) {
+    issues.push("EMAIL_FROM precisa usar um dominio publico.");
+  }
+  if (settings.EMAIL_PROVIDER === "brevo" && !(settings.BREVO_API_KEY.startsWith("xkeysib-") && strongSecret(settings.BREVO_API_KEY, 40))) {
+    issues.push("BREVO_API_KEY invalida ou ausente. Use a chave de API, que comeca com xkeysib-, e nao a de SMTP.");
+  }
   if (settings.EMAIL_PROVIDER === "gmail") {
     if (!configured(settings.GMAIL_CLIENT_ID)) issues.push("GMAIL_CLIENT_ID precisa ser configurado.");
     if (!strongSecret(settings.GMAIL_CLIENT_SECRET, 16)) issues.push("GMAIL_CLIENT_SECRET invalido ou ausente.");
     if (!strongSecret(settings.GMAIL_REFRESH_TOKEN, 24)) issues.push("GMAIL_REFRESH_TOKEN invalido ou ausente.");
-    if (!publicDomain(settings.EMAIL_FROM.split("@").at(-1)!)) issues.push("EMAIL_FROM precisa usar um dominio publico.");
   }
   return issues;
 }

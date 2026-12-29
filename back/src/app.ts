@@ -71,13 +71,13 @@ export function createApp() {
   app.post("/api/v1/auth/login", authIpLimit("login", 12));
   app.post([
     "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password", "/api/v1/auth/change-password",
-    "/api/v1/auth/staff/accept-invitation",
+    "/api/v1/auth/staff/accept-invitation", "/api/v1/auth/signup",
   ], authIpLimit("password", 8));
   app.post("/api/v1/privacy/export", authIpLimit("privacy-export", 30));
   app.post("/api/v1/privacy/erasure-requests", authIpLimit("privacy-erasure", 8));
   // Abrir a tela renova a sessao e le o perfil. Uma loja inteira sai pela mesma rede, entao esse uso
   // nao divide a cota com entrada e senha: quem chega aqui ja traz um token que nao se adivinha.
-  const sessionPaths = /^\/(?:refresh|me|logout)\/?$/i;
+  const sessionPaths = /^\/(?:refresh|me|logout|signup)\/?$/i;
   const sessionLimit = authIpLimit("session", 600);
   const credentialLimit = authIpLimit("auth", 30);
   app.use("/api/v1/auth", (request, response, next) => {

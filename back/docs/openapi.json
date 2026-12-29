@@ -167,6 +167,263 @@
               }
             }
           },
+          "202": {
+            "description": "Código de seis números enviado por e-mail. Confirme em /api/v1/auth/confirm-code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "codeRequired",
+                        "challengeId",
+                        "expiresAt"
+                      ],
+                      "properties": {
+                        "codeRequired": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "challengeId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/signup": {
+      "get": {
+        "tags": [
+          "Conta e sessão"
+        ],
+        "summary": "Consultar se o cadastro está aberto",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Situação do cadastro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "open",
+                        "first"
+                      ],
+                      "properties": {
+                        "open": {
+                          "type": "boolean"
+                        },
+                        "first": {
+                          "type": "boolean",
+                          "description": "Ainda não existe nenhuma conta."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Conta e sessão"
+        ],
+        "summary": "Criar conta de proprietário",
+        "description": "No máximo duas contas. Exige o código da loja (SIGNUP_CODE) e a confirmação por e-mail.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SessionHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "password",
+                  "setupCode"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 320
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128,
+                    "format": "password",
+                    "description": "Inclua letra maiúscula, minúscula, número e caractere especial."
+                  },
+                  "setupCode": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Código de seis números enviado por e-mail. Confirme em /api/v1/auth/confirm-code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "codeRequired",
+                        "challengeId",
+                        "expiresAt"
+                      ],
+                      "properties": {
+                        "codeRequired": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "challengeId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/confirm-code": {
+      "post": {
+        "tags": [
+          "Conta e sessão"
+        ],
+        "summary": "Confirmar o código e iniciar a sessão",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SessionHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "challengeId",
+                  "code"
+                ],
+                "properties": {
+                  "challengeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sessão iniciada com cookie de renovação.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Session"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/RateLimited"
           },

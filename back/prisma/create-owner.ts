@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../src/lib/prisma.js";
 import { AppError } from "../src/middlewares/errors.js";
 import { email, password } from "../src/modules/auth/auth.schemas.js";
+import { accountLimit, lockOwners } from "../src/modules/auth/auth.signup.js";
 import { hashPassword } from "../src/modules/auth/auth.shared.js";
 
 try {
@@ -24,6 +25,7 @@ try {
   }
   const passwordHash = await hashPassword(secret.data);
   await prisma.$transaction(async (tx) => {
+    if (await lockOwners(tx) >= accountLimit) throw new AppError(409, "ACCOUNT_LIMIT", `O sistema aceita ${accountLimit} contas de proprietario, e elas ja existem.`);
     const user = await tx.user.create({
       data: {
         email: owner.data.email, name: owner.data.name, passwordHash,

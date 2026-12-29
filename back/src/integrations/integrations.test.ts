@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { NinetyNineDeliveryGateway } from "./delivery.99.js";
 import { GamiDeliveryGateway } from "./delivery.gami.js";
+import { BrevoGateway } from "./email.brevo.js";
 import { GmailGateway } from "./email.gmail.js";
 import { MockDeliveryGateway, MockEmailGateway, MockPaymentGateway } from "./mocks.js";
 import { StripePaymentGateway } from "./payment.stripe.js";
@@ -106,6 +107,37 @@ describe("Contrato de e-mail", () => {
     expect(fetcher).toHaveBeenCalledTimes(5);
     await expect(gateway.send({ ...input, subject: "inválido\r\nBcc: other@example.test" })).rejects.toMatchObject({ code: "NOT_CONFIGURED" });
     expect(fetcher).toHaveBeenCalledTimes(5);
+  });
+});
+
+describe("Contrato da Brevo", () => {
+  const input = { to: "dono@example.test", subject: "Código", text: "Seu código: 123456", messageId: "7a1d2f0e-1111-4222-8333-444455556666" };
+  const config = { apiKey: "xkeysib-fixture", from: "loja@example.test", fromName: "Orla" };
+
+  it("envia o texto com a chave no cabecalho", async () => {
+    const fetcher = fakeProvider((url, init) => {
+      expect(url.href).toBe("https://api.brevo.com/v3/smtp/email");
+      expect(new Headers(init.headers).get("api-key")).toBe("xkeysib-fixture");
+      expect(JSON.parse(init.body as string)).toEqual({
+        sender: { email: "loja@example.test", name: "Orla" }, to: [{ email: "dono@example.test" }],
+        subject: "Código", textContent: "Seu código: 123456",
+      });
+      return json({ messageId: "<1@relay.example.test>" }, { status: 201 });
+    });
+    await new BrevoGateway({ ...config, fetcher }).send({ ...input, signal: signal() });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([[401, "REJECTED"], [429, "TEMPORARY"], [503, "TEMPORARY"]] as const)("trata a resposta %i como %s", async (status, code) => {
+    const gateway = new BrevoGateway({ ...config, fetcher: fakeProvider(() => json({ code: "x" }, { status })) });
+    await expect(gateway.send({ ...input, signal: signal() })).rejects.toMatchObject({ code });
+  });
+
+  it("sem chave ou com assunto quebrado nao chama o servico", async () => {
+    const fetcher = fakeProvider(() => json({ messageId: "x" }));
+    await expect(new BrevoGateway({ ...config, apiKey: "", fetcher }).send({ ...input, signal: signal() })).rejects.toMatchObject({ code: "NOT_CONFIGURED" });
+    await expect(new BrevoGateway({ ...config, fetcher }).send({ ...input, subject: "a\r\nBcc: b", signal: signal() })).rejects.toMatchObject({ code: "NOT_CONFIGURED" });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });
 

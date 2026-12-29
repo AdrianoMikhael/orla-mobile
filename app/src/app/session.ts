@@ -10,6 +10,10 @@ const LEAVING = 'orla-mobile-saida'
 const ACCOUNT = 'orla-mobile-conta'
 export interface SessionState { user: User | null; /** A sessão caiu no meio do uso, e não por escolha. */ expired: boolean; /** Recado para a tela de entrada. */ notice?: string }
 
+interface Entered { accessToken: string; user: User }
+/** Código de seis números que o servidor mandou por e-mail e espera de volta. */
+export interface Challenge { challengeId: string; expiresAt: string }
+
 let state: SessionState = { user: null, expired: false }
 const listeners = new Set<() => void>()
 function set(next: SessionState) {
@@ -99,8 +103,17 @@ export const session = {
       throw error
     }
   },
-  async enter(input: { email: string; password: string }): Promise<void> {
-    const { data } = await openCall<{ data: { accessToken: string; user: User } }>('/auth/login', { method: 'POST', body: input })
+  /** Confere a senha. Com a segunda etapa ligada, devolve o pedido do código em vez de abrir a sessão. */
+  async enter(input: { email: string; password: string }): Promise<Challenge | null> {
+    const { data } = await openCall<{ data: Entered | Challenge }>('/auth/login', { method: 'POST', body: input })
+    if ('challengeId' in data) return data
+    await this.open(data)
+    return null
+  },
+  async confirm(input: { challengeId: string; code: string }): Promise<void> {
+    await this.open((await openCall<{ data: Entered }>('/auth/confirm-code', { method: 'POST', body: input })).data)
+  },
+  async open(data: Entered): Promise<void> {
     if ((data.user.role as string) === 'CUSTOMER') {
       // Conta de cliente não usa este sistema: encerra a sessão que o servidor acabou de abrir.
       await openCall('/auth/logout', { method: 'POST' }).catch(() => undefined)
@@ -124,5 +137,12 @@ export const session = {
   },
   end: (notice: string) => drop(false, notice),
 }
+/** Se ainda cabe conta de proprietário, e se esta seria a primeira. */
+export const signupStatus = {
+  queryKey: ['cadastro'], staleTime: 0,
+  queryFn: () => openCall<{ data: { open: boolean; first: boolean } }>('/auth/signup').then((r) => r.data),
+}
+export const signup = (input: { name: string; email: string; password: string; setupCode: string }) =>
+  openCall<{ data: Challenge }>('/auth/signup', { method: 'POST', body: input }).then((r) => r.data)
 export const forgotPassword = (email: string) => openCall('/auth/forgot-password', { method: 'POST', body: { email } })
 export const resetPassword = (input: { token: string; newPassword: string }) => openCall('/auth/reset-password', { method: 'POST', body: input })

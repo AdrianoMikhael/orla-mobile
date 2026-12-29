@@ -70,6 +70,12 @@ const schema = z.object({
   GMAIL_CLIENT_ID: z.string().optional().default(""),
   GMAIL_CLIENT_SECRET: z.string().optional().default(""),
   GMAIL_REFRESH_TOKEN: z.string().optional().default(""),
+  BREVO_API_KEY: z.string().default(""),
+  EMAIL_FROM_NAME: z.string().trim().min(1).max(70).regex(/^[^\r\n<>"]+$/).default("Orla"),
+  // Segunda etapa: codigo de seis numeros por e-mail a cada entrada. Sem envio de e-mail ela nao tem como existir.
+  LOGIN_CODE_ENABLED: z.enum(["true", "false"]).default("true").transform((value) => value === "true"),
+  // Pedido na tela de criar conta. Vazio, o cadastro fica fechado.
+  SIGNUP_CODE: z.string().trim().default(""),
   EMAIL_FROM: z.email().default("nao-responda@orla.local"),
 });
 
@@ -139,6 +145,7 @@ export function parseEnvironment(input: Record<string, string | undefined>) {
   return {
     ...settings,
     staffOnly: true,
+    loginCode: settings.LOGIN_CODE_ENABLED && settings.EMAIL_PROVIDER !== "none",
     allowMocks: settings.NODE_ENV !== "production" || settings.ORLA_ENVIRONMENT === "staging",
     frontendUrls: [...new Set(frontendUrls.map((url) => new URL(url).origin))],
     fieldEncryptionKey,

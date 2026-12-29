@@ -22,7 +22,7 @@ const env = {
 // Cada parte tem o próprio banco, então podem rodar juntas. A unidade vai antes: um dos testes dela tem prazo curto.
 const integracao = (nome) => ["tests/run-integration.mjs", `tests/integration/${nome}.test.ts`];
 const partes = { api: integracao("api"), store: integracao("store"), customers: integracao("customers"),
-  hardening: integracao("hardening"), rules: integracao("rules"), sweep: integracao("sweep"), loja: integracao("loja"), acesso: integracao("access") };
+  hardening: integracao("hardening"), rules: integracao("rules"), sweep: integracao("sweep"), loja: integracao("loja"), acesso: integracao("access"), cadastro: integracao("signup") };
 const rodar = ([nome, args]) => new Promise((resolve) => {
   const filho = spawn(process.execPath, args, { cwd: BACK, env, windowsHide: true });
   let saida = "";

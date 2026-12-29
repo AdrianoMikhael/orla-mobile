@@ -28,6 +28,19 @@ export const loginSchema = z.object({
   }),
 });
 
+export const signupSchema = z.object({
+  body: z.object({
+    name: z.string().trim().min(2).max(160),
+    email: email.refine((value) => !value.endsWith("@erased.orla.invalid"), "Dominio reservado."),
+    password,
+    setupCode: z.string().trim().min(1).max(120),
+  }),
+});
+
+export const confirmCodeSchema = z.object({
+  body: z.object({ challengeId: z.uuid(), code: z.string().regex(/^\d{6}$/) }),
+});
+
 export const verifyEmailSchema = z.object({
   body: z.object({ token: z.string().min(32).max(300) }),
 });

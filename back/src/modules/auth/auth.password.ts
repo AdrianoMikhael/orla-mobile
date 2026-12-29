@@ -44,6 +44,7 @@ async function replacePassword(tx: Prisma.TransactionClient, userId: string, pas
   await tx.passwordResetToken.updateMany({
     where: { userId, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now },
   });
+  await tx.loginChallenge.updateMany({ where: { userId, usedAt: null }, data: { usedAt: now } });
   await revokeUserSessions(tx, userId);
   await queuePasswordNotice(tx, userId);
 }
