@@ -1,15 +1,15 @@
 import argon2 from "argon2";
 import { type Prisma } from "@prisma/client";
 import { emailGateway } from "../../integrations/gateways.js";
-import { queueAuthEmail, queuePasswordNotice } from "../../integrations/integration.queue.js";
-import { randomToken, sha256 } from "../../lib/crypto.js";
+import { queuePasswordNotice } from "../../integrations/integration.queue.js";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../middlewares/errors.js";
+import { issueCode, useCode } from "./auth.codes.js";
 import { revokeUserSessions } from "./auth.sessions.js";
 import { auditAuth, hashPassword, isActive, lockAuthUser } from "./auth.shared.js";
 import { canSignIn } from "./auth.roles.js";
 
-const resetLifetimeMinutes = 20;
+const codesPerDay = 5;
 const recoveryIntervalMs = 60_000;
 
 export async function requestPasswordReset(email: string) {
@@ -19,53 +19,47 @@ export async function requestPasswordReset(email: string) {
   }
   const account = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (!account) return;
-  const token = randomToken();
   await prisma.$transaction(async (tx) => {
     const user = await lockAuthUser(tx, account.id);
     if (!user || !isActive(user) || !canSignIn(user.role) || user.email !== email || !user.emailVerifiedAt) return;
-    const now = new Date();
-    const recent = await tx.passwordResetToken.findFirst({
-      where: { userId: user.id, createdAt: { gt: new Date(now.getTime() - recoveryIntervalMs) } },
-      select: { tokenHash: true },
+    const day = await tx.loginChallenge.findMany({
+      where: { userId: user.id, purpose: "RESET", createdAt: { gt: new Date(Date.now() - 86_400_000) } }, select: { createdAt: true },
     });
-    if (recent) return;
-    await tx.passwordResetToken.updateMany({
-      where: { userId: user.id, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now },
-    });
-    const expiresAt = new Date(now.getTime() + resetLifetimeMinutes * 60_000);
-    await tx.passwordResetToken.create({ data: { tokenHash: sha256(token), userId: user.id, expiresAt } });
-    await queueAuthEmail(tx, { userId: user.id, purpose: "reset-password", token, expiresAt });
+    // Seis numeros se adivinham com tentativas de sobra: cinco codigos por dia, cinco tentativas em cada um.
+    if (day.length >= codesPerDay || day.some(({ createdAt }) => createdAt.getTime() > Date.now() - recoveryIntervalMs)) return;
+    await issueCode(tx, user.id, "RESET");
   });
 }
 
 async function replacePassword(tx: Prisma.TransactionClient, userId: string, passwordHash: string) {
   const now = new Date();
   await tx.user.update({ where: { id: userId }, data: { passwordHash } });
-  await tx.passwordResetToken.updateMany({
-    where: { userId, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now },
-  });
   await tx.loginChallenge.updateMany({ where: { userId, usedAt: null }, data: { usedAt: now } });
   await revokeUserSessions(tx, userId);
   await queuePasswordNotice(tx, userId);
 }
 
-export async function resetPassword(input: { token: string; newPassword: string; ipAddress?: string }) {
-  const tokenHash = sha256(input.token);
-  const record = await prisma.passwordResetToken.findUnique({ where: { tokenHash } });
-  const invalid = new AppError(400, "INVALID_RESET_TOKEN", "Codigo invalido ou expirado.");
-  if (!record || record.usedAt || record.expiresAt <= new Date()) throw invalid;
+export async function resetPassword(input: { email: string; code: string; newPassword: string; ipAddress?: string }) {
+  // O mesmo erro, no mesmo tempo, para codigo errado e para e-mail sem conta.
+  const invalid = new AppError(400, "INVALID_RESET_CODE", "Codigo incorreto, vencido ou ja usado.");
   const passwordHash = await hashPassword(input.newPassword);
-  await prisma.$transaction(async (tx) => {
-    const user = await lockAuthUser(tx, record.userId);
-    if (!user || !isActive(user) || !canSignIn(user.role) || !user.emailVerifiedAt) throw invalid;
-    const now = new Date();
-    const used = await tx.passwordResetToken.updateMany({
-      where: { tokenHash, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now },
+  const account = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
+  if (!account) throw invalid;
+  const done = await prisma.$transaction(async (tx) => {
+    const user = await lockAuthUser(tx, account.id);
+    if (!user || !isActive(user) || !canSignIn(user.role) || user.email !== input.email || !user.emailVerifiedAt) return false;
+    const challenge = await tx.loginChallenge.findFirst({
+      where: { userId: user.id, purpose: "RESET", usedAt: null }, orderBy: { createdAt: "desc" },
     });
-    if (!used.count) throw invalid;
+    if (!await useCode(tx, challenge, input.code)) {
+      await auditAuth(tx, { action: "auth.password.reset.failure", userId: user.id, ipAddress: input.ipAddress, reason: "code" });
+      return false;
+    }
     await replacePassword(tx, user.id, passwordHash);
     await auditAuth(tx, { action: "auth.password.reset", userId: user.id, ipAddress: input.ipAddress });
+    return true;
   });
+  if (!done) throw invalid;
 }
 
 export async function changePassword(input: {

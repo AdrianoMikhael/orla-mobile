@@ -10,7 +10,7 @@ import { signup, signupStatus } from "./auth.signup.js";
 import { login, register, verifyEmail } from "./auth.service.js";
 import { checkSessionOrigin, refreshCookieName, refreshCookieOptions } from "./auth.cookies.js";
 import { logout, refresh, type startSession } from "./auth.sessions.js";
-import { changePasswordSchema, confirmCodeSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, sessionToken, signupSchema, verifyEmailSchema } from "./auth.schemas.js";
+import { changePasswordSchema, acceptInvitationSchema, confirmCodeSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, sessionToken, signupSchema, verifyEmailSchema } from "./auth.schemas.js";
 import { loginRetryAfter } from "./auth.throttle.js";
 import { readAccessProfile } from "./auth.tokens.js";
 import { acceptStaffInvitation } from "./auth.staff.js";
@@ -35,7 +35,7 @@ if (!env.staffOnly) {
 }
 
 if (env.STAFF_ACCESS_ENABLED) {
-  authRouter.post("/staff/accept-invitation", validate(resetPasswordSchema), async (request, response) => {
+  authRouter.post("/staff/accept-invitation", validate(acceptInvitationSchema), async (request, response) => {
     await acceptStaffInvitation({ ...request.body, ipAddress: request.ip });
     response.status(204).send();
   });

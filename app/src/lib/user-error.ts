@@ -17,7 +17,7 @@ const texts: Record<string, string> = {
   SIGNUP_CLOSED: 'O cadastro está fechado: a loja já tem as duas contas permitidas.',
   EMAIL_IN_USE: 'Este e-mail já tem conta. Entre com ele ou recupere a senha.',
   INVALID_TOKEN: 'Código inválido, vencido ou já usado.',
-  INVALID_RESET_TOKEN: 'Este link venceu ou já foi usado. Peça outro.',
+  INVALID_RESET_CODE: 'Código incorreto, vencido ou já usado. Depois de cinco erros, volte e peça outro.',
   INVALID_CURRENT_PASSWORD: 'A senha atual não confere.',
   UNAUTHORIZED: 'Sua sessão terminou. Entre de novo.',
   INVALID_REFRESH_TOKEN: 'Sua sessão terminou. Entre de novo.',

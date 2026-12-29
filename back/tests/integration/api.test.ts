@@ -349,7 +349,7 @@ describe("Autenticação", () => {
     expect((await refreshSession(user.cookie)).status).toBe(401);
   });
 
-  it("recupera a senha com resposta genérica e token de uso único, revogando as sessões", async () => {
+  it("recupera a senha com resposta genérica e código de uso único, revogando as sessões", async () => {
     const send = vi.spyOn(emailGateway, "send").mockResolvedValue(undefined);
     const user = await authenticatedUser();
     const other = await login(user.email);
@@ -363,17 +363,18 @@ describe("Autenticação", () => {
     expect(send).not.toHaveBeenCalled();
     await runIntegrationWorker();
     expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: user.email }));
-    const token = send.mock.calls[0]?.[0].text.match(/\/redefinir#codigo=([A-Za-z0-9_-]+)$/)?.[1];
-    if (!token) throw new Error("Código de recuperação ausente no e-mail simulado.");
-    const record = await prisma.passwordResetToken.findFirstOrThrow({ where: { userId: user.id } });
-    expect(record.tokenHash).toBe(createHash("sha256").update(token).digest("hex"));
+    const code = send.mock.calls[0]?.[0].text.match(/Seu codigo: (\d{6})\b/)?.[1];
+    if (!code) throw new Error("Código de recuperação ausente no e-mail simulado.");
+    const record = await prisma.loginChallenge.findFirstOrThrow({ where: { userId: user.id, purpose: "RESET" } });
+    expect(JSON.stringify(record)).not.toContain(code);
+    expect(record.codeHash).not.toBe(createHash("sha256").update(code).digest("hex"));
     expect(record.expiresAt.getTime()).toBeGreaterThan(Date.now());
 
     const newPassword = "Nova-Senha-Segura-456!";
-    const reset = () => api("/auth/reset-password", { method: "POST", body: { token, newPassword } });
+    const reset = () => api("/auth/reset-password", { method: "POST", body: { email: user.email, code, newPassword } });
     const attempts = await Promise.all([reset(), reset()]);
     expect(attempts.map(({ status }) => status).sort()).toEqual([204, 400]);
-    expect(attempts.find(({ status }) => status === 400)?.body?.error?.code).toBe("INVALID_RESET_TOKEN");
+    expect(attempts.find(({ status }) => status === 400)?.body?.error?.code).toBe("INVALID_RESET_CODE");
     expect((await api("/orders/mine", { token: user.token })).status).toBe(401);
     expect((await refreshSession(refreshCookie(other))).status).toBe(401);
     expect((await login(user.email)).status).toBe(401);
@@ -397,14 +398,15 @@ describe("Autenticação", () => {
 
   it("rejeita código de recuperação expirado sem mudar a senha ou encerrar a sessão", async () => {
     const user = await authenticatedUser();
-    const token = randomBytes(48).toString("base64url");
-    await prisma.passwordResetToken.create({
-      data: { tokenHash: createHash("sha256").update(token).digest("hex"), userId: user.id, expiresAt: new Date(Date.now() - 1000) },
-    });
+    const send = vi.spyOn(emailGateway, "send").mockResolvedValue(undefined);
+    await api("/auth/forgot-password", { method: "POST", body: { email: user.email } });
+    await runIntegrationWorker();
+    const code = /Seu codigo: (\d{6})/.exec(send.mock.calls.find(([mail]) => mail.to === user.email)![0].text)![1];
+    await prisma.loginChallenge.updateMany({ where: { userId: user.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
     const reset = await api("/auth/reset-password", {
-      method: "POST", body: { token, newPassword: "Senha-Nao-Aplicada-123!" },
+      method: "POST", body: { email: user.email, code, newPassword: "Senha-Nao-Aplicada-123!" },
     });
-    expect(reset).toMatchObject({ status: 400, body: { error: { code: "INVALID_RESET_TOKEN" } } });
+    expect(reset).toMatchObject({ status: 400, body: { error: { code: "INVALID_RESET_CODE" } } });
     expect((await api("/orders/mine", { token: user.token })).status).toBe(200);
     expect((await login(user.email)).status).toBe(200);
   });

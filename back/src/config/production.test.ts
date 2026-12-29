@@ -64,7 +64,8 @@ describe("Validação de produção", () => {
   it("aceita a Brevo com a chave de API e recusa chave de SMTP ou codigo da loja fraco", () => {
     const secret = randomBytes(32).toString("hex");
     const brevo = { ...fixture(), EMAIL_PROVIDER: "brevo", BREVO_API_KEY: `xkeysib-${secret}`, GMAIL_REFRESH_TOKEN: "" };
-    expect(parseEnvironment(brevo).loginCode).toBe(true);
+    expect(parseEnvironment(brevo).loginCode).toBe(false);
+    expect(parseEnvironment({ ...brevo, LOGIN_CODE_ENABLED: "true" }).loginCode).toBe(true);
     expect(() => parseEnvironment({ ...brevo, BREVO_API_KEY: `xsmtpsib-${secret}` })).toThrow("BREVO_API_KEY");
     expect(() => parseEnvironment({ ...brevo, BREVO_API_KEY: "" })).toThrow("BREVO_API_KEY");
     expect(() => parseEnvironment({ ...brevo, EMAIL_FROM: "loja@localhost.local" })).toThrow("EMAIL_FROM");

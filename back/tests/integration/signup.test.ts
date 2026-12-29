@@ -6,6 +6,7 @@ import { createApp } from "../../src/app.js";
 import { emailGateway } from "../../src/integrations/gateways.js";
 import { runIntegrationWorker } from "../../src/integrations/integration.worker.js";
 import { prisma } from "../../src/lib/prisma.js";
+import { requestPasswordReset, resetPassword } from "../../src/modules/auth/auth.password.js";
 
 const setupCode = vi.hoisted(() => {
   process.env.LOGIN_CODE_ENABLED = "true";
@@ -135,8 +136,30 @@ it("cinco erros, prazo vencido e troca de senha anulam o codigo", async () => {
 
   const before = await next();
   await api("/auth/forgot-password", { email });
-  await runIntegrationWorker();
-  const token = mails(email).at(-1)!.text.split("#codigo=")[1]!;
-  expect((await api("/auth/reset-password", { token, newPassword: "Outra-Senha-Forte-456!" })).status).toBe(204);
+  const code = await lastCode(email);
+  expect((await api("/auth/reset-password", { email, code, newPassword: "Outra-Senha-Forte-456!" })).status).toBe(204);
   expect((await confirm(before.id, before.code)).status).toBe(401);
+});
+
+it("a recuperacao limita tentativas e codigos por dia, sem dizer quais contas existem", async () => {
+  const { email } = await create();
+  // Pelo servico: o limite por rede das rotas pararia antes destes.
+  const reset = (code: string, to = email) => resetPassword({ email: to, code, newPassword: "Outra-Senha-Forte-456!" });
+  const refused = { statusCode: 400, code: "INVALID_RESET_CODE" };
+  await api("/auth/forgot-password", { email });
+  const code = await lastCode(email);
+  // O codigo da recuperacao nao abre sessao.
+  const { id } = await prisma.loginChallenge.findFirstOrThrow({ where: { purpose: "RESET", usedAt: null }, orderBy: { createdAt: "desc" } });
+  expect((await confirm(id, code)).status).toBe(401);
+  await expect(reset(code, newEmail())).rejects.toMatchObject(refused);
+  for (let i = 0; i < 5; i++) await expect(reset(wrong(code))).rejects.toMatchObject(refused);
+  await expect(reset(code)).rejects.toMatchObject(refused);
+
+  const sent = mails(email).length;
+  for (let i = 0; i < 6; i++) {
+    await prisma.loginChallenge.updateMany({ data: { createdAt: new Date(Date.now() - 120_000) } });
+    await requestPasswordReset(email);
+    await runIntegrationWorker();
+  }
+  expect(mails(email).length - sent).toBe(4);
 });

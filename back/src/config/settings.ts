@@ -72,8 +72,8 @@ const schema = z.object({
   GMAIL_REFRESH_TOKEN: z.string().optional().default(""),
   BREVO_API_KEY: z.string().default(""),
   EMAIL_FROM_NAME: z.string().trim().min(1).max(70).regex(/^[^\r\n<>"]+$/).default("Orla"),
-  // Segunda etapa: codigo de seis numeros por e-mail a cada entrada. Sem envio de e-mail ela nao tem como existir.
-  LOGIN_CODE_ENABLED: z.enum(["true", "false"]).default("true").transform((value) => value === "true"),
+  // Codigo por e-mail tambem a cada entrada. Desligada, ele so aparece no cadastro e na recuperacao da senha.
+  LOGIN_CODE_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   // Pedido na tela de criar conta. Vazio, o cadastro fica fechado.
   SIGNUP_CODE: z.string().trim().default(""),
   EMAIL_FROM: z.email().default("nao-responda@orla.local"),

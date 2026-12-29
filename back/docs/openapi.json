@@ -632,13 +632,19 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "token",
+                  "email",
+                  "code",
                   "newPassword"
                 ],
                 "properties": {
-                  "token": {
+                  "email": {
                     "type": "string",
-                    "pattern": "^[A-Za-z0-9_-]{64}$"
+                    "format": "email",
+                    "maxLength": 320
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
                   },
                   "newPassword": {
                     "type": "string",

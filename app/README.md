@@ -4,7 +4,7 @@ Front da operação da loja. Conversa com o backend em `../back`.
 
 ## Abrir
 
-Dê dois cliques em `ABRIR.cmd`, na pasta de cima. Abre em http://localhost:4250. E-mails e senhas de teste ficam em `../local/dados/acessos.txt`. O link de "Esqueci a senha" aparece em `../local/dados/emails.txt`.
+Dê dois cliques em `ABRIR.cmd`, na pasta de cima. Abre em http://localhost:4250. E-mails e senhas de teste ficam em `../local/dados/acessos.txt`. O código de "Esqueci a senha" aparece em `../local/dados/emails.txt`.
 
 ## Desenvolver
 

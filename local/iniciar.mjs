@@ -199,7 +199,7 @@ try {
   console.log(`\nAPI:     http://localhost:${PORTA}`);
   if (front) console.log(`Sistema: http://localhost:${FRONT_PORTA}`);
   console.log(`Acessos: ${arquivo("acessos.txt")}`);
-  console.log(`E-mails: ${arquivo("emails.txt")} (o envio é simulado; o link de nova senha aparece ali)`);
+  console.log(`E-mails: ${arquivo("emails.txt")} (o envio é simulado; o código de nova senha aparece ali)`);
   console.log("Para parar: Ctrl+C");
   if (front && opcoes.has("--abrir")) abrirNavegador(`http://localhost:${FRONT_PORTA}`);
 } catch (erro) {

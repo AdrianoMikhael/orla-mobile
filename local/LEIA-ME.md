@@ -4,7 +4,7 @@ Precisa só do Node.js 22 ou mais novo. O banco vem embutido (não usa Docker).
 
 - **Abrir:** dê dois cliques em `ABRIR.cmd` (na pasta `orla-mobile`). O sistema abre em http://localhost:4250.
 - **Acessos:** e-mails e senhas em `local/dados/acessos.txt`.
-- **Esqueci a senha:** o e-mail é simulado; o link aparece em `local/dados/emails.txt`.
+- **Esqueci a senha:** o e-mail é simulado; o código aparece em `local/dados/emails.txt`.
 - **Parar:** Ctrl+C na janela, ou `node local/iniciar.mjs --parar`.
 - **Só banco e API:** `node local/iniciar.mjs --so-back` (http://localhost:3333).
 - **Testar o backend:** `node local/testar-back.mjs`.

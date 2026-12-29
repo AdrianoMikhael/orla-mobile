@@ -77,7 +77,7 @@ it("nao existe convite, e a lista ainda diz quem trabalhou na loja", async () =>
   expect(names).toContain(former.id);
 });
 
-it("a recuperacao vai so para o e-mail do proprietario, com um link de uso unico, e a troca e avisada", async () => {
+it("a recuperacao vai so para o e-mail do proprietario, com um codigo de uso unico, e a troca e avisada", async () => {
   const send = vi.spyOn(emailGateway, "send").mockResolvedValue(undefined);
   const owner = await person("ADMIN");
   const open = await login(owner.email);
@@ -87,14 +87,11 @@ it("a recuperacao vai so para o e-mail do proprietario, com um link de uso unico
   await runIntegrationWorker();
   const mails = () => send.mock.calls.map(([mail]) => mail).filter((mail) => mail.to === owner.email);
   expect(mails()).toHaveLength(1);
-  const link = `${env.frontendUrls[0]}/redefinir#codigo=`;
-  const token = mails()[0]!.text.split(link)[1]!;
-  expect(token).toMatch(/^[A-Za-z0-9_-]{64}$/);
-  expect(mails()[0]!.html).toContain(`href="${link}${token}"`);
+  const code = /Seu codigo: (\d{6})\b/.exec(mails()[0]!.text)![1]!;
 
-  const reset = () => api("/auth/reset-password", { body: { token, newPassword } });
+  const reset = () => api("/auth/reset-password", { body: { email: owner.email, code, newPassword } });
   expect((await reset()).status).toBe(204);
-  expect(await reset()).toMatchObject({ status: 400, body: { error: { code: "INVALID_RESET_TOKEN" } } });
+  expect(await reset()).toMatchObject({ status: 400, body: { error: { code: "INVALID_RESET_CODE" } } });
   expect((await api("/auth/me", { token: open.body.data.accessToken })).status).toBe(401);
   expect((await api("/auth/refresh", { method: "POST", cookie: open.cookie })).status).toBe(401);
   expect([(await login(owner.email)).status, (await login(owner.email, newPassword)).status]).toEqual([401, 200]);

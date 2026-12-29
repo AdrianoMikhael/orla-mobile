@@ -48,7 +48,7 @@ export const router = createBrowserRouter([
       { path: '/entrar', element: <Login /> },
       { path: '/criar-conta', lazy: page(() => import('@/features/acesso/CreateAccount'), 'CreateAccount') },
       { path: '/esqueci', lazy: page(() => import('@/features/acesso/Forgot'), 'Forgot') },
-      { path: '/redefinir', lazy: page(() => import('@/features/acesso/SetPassword'), 'ResetPassword') },
+      { path: '/redefinir', element: <Navigate to="/esqueci" replace /> },
       { path: '/app', element: <AppShell />, children: appRoutes },
       { path: '*', element: <NotFound /> },
     ],

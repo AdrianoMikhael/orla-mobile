@@ -54,7 +54,7 @@ adminRouter.patch("/users/:id/status", allowRoles(UserRole.ADMIN), validate(user
         await tx.emailVerificationToken.updateMany({
           where: { userId: account.id, usedAt: null }, data: { usedAt: now },
         });
-        await tx.passwordResetToken.updateMany({
+        await tx.loginChallenge.updateMany({
           where: { userId: account.id, usedAt: null }, data: { usedAt: now },
         });
       }

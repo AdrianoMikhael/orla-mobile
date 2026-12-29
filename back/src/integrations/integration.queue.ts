@@ -7,7 +7,7 @@ import { lockOrder } from "../modules/orders/orders.state.js";
 import { emailGateway } from "./gateways.js";
 
 export function queueAuthEmail(tx: Prisma.TransactionClient, input: {
-  userId: string; purpose: "verify-email" | "reset-password" | "staff-invitation"; token: string; expiresAt: Date;
+  userId: string; purpose: "verify-email" | "staff-invitation"; token: string; expiresAt: Date;
 }) {
   const tokenHash = sha256(input.token);
   return tx.integrationJob.create({

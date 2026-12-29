@@ -92,7 +92,7 @@ Use um usuário fictício com e-mail verificado. Consulte o [procedimento local 
 | `POST /auth/refresh` | Cookie | Retorna access token e gira o cookie. Corpo vazio. |
 | `POST /auth/logout` | Cookie, se houver | Revoga a sessão, limpa o cookie e retorna `204`. |
 | `POST /auth/forgot-password` | Público | `{email}`. Sempre devolve mensagem genérica em `202` para um formato válido. |
-| `POST /auth/reset-password` | Código de recuperação | `{token,newPassword}`. Retorna `204`. |
+| `POST /auth/reset-password` | Código de recuperação | `{email,code,newPassword}`, com o código de seis números do e-mail. Retorna `204`. |
 | `POST /auth/change-password` | Bearer | `{currentPassword,newPassword}`. Retorna `204` e encerra as sessões. |
 | `GET /catalog/categories` | Equipe | Categorias ativas. |
 | `GET /catalog/products` | Equipe | Filtros `search`, `category` por slug, `page` e `limit` de até 50. Cache interno de 2 segundos por padrão. O checkout confirma preço e quantidade. |

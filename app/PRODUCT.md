@@ -8,7 +8,7 @@ Operação de uma loja de celulares, relógios, perfumes e acessórios. O front 
 | --- | --- |
 | Vendedor | Vende no balcão, abre e fecha o próprio caixa, vê estoque, abre garantia das próprias vendas, cadastra clientes |
 | Gerente | Tudo do vendedor, mais compras, estoque, catálogo, garantias, entradas e saídas e notas |
-| Proprietário | Tudo, mais devolução, financeiro, equipe, auditoria e revisão de caixa. Entra com e-mail, senha e o código que chega no e-mail. São no máximo duas contas |
+| Proprietário | Tudo, mais devolução, financeiro, equipe, auditoria e revisão de caixa. Entra com e-mail e senha. O código por e-mail só aparece ao criar a conta e ao recuperar a senha. São no máximo duas contas |
 
 Só o proprietário entra. Vendedor e gerente ficam no sistema para o histórico e voltam se `STAFF_ACCESS_ENABLED` for ligada no servidor, mas o convite saiu das telas.
 

@@ -94,10 +94,10 @@ test('busca e menu da conta: nada correndo nem cortado, nome inteiro e texto cla
   }
 })
 
-test('axe e largura: entrar, pedir o link e criar senha', async ({ browser, contextOptions, baseURL, viewport }) => {
+test('axe e largura: entrar, criar conta e recuperar a senha', async ({ browser, contextOptions, baseURL, viewport }) => {
   const context = await browser.newContext({ ...contextOptions, baseURL, viewport })
   const page = await context.newPage()
-  for (const route of ['/entrar', '/esqueci', '/redefinir', `/redefinir#codigo=${'a'.repeat(64)}`]) {
+  for (const route of ['/entrar', '/criar-conta', '/esqueci', '/redefinir']) {
     await page.goto('about:blank')
     await page.goto(route)
     await ready(page)

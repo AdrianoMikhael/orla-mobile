@@ -261,6 +261,7 @@ model EmailVerificationToken {
 enum ChallengePurpose {
   LOGIN
   SIGNUP
+  RESET
 }
 
 /// Codigo de seis numeros enviado por e-mail. Guarda so o hash.

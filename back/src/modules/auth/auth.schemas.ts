@@ -48,6 +48,10 @@ export const verifyEmailSchema = z.object({
 export const forgotPasswordSchema = z.object({ body: z.object({ email }) });
 
 export const resetPasswordSchema = z.object({
+  body: z.object({ email, code: z.string().regex(/^\d{6}$/), newPassword: password }),
+});
+
+export const acceptInvitationSchema = z.object({
   body: z.object({ token: sessionToken, newPassword: password }),
 });
 

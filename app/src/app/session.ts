@@ -145,4 +145,4 @@ export const signupStatus = {
 export const signup = (input: { name: string; email: string; password: string; setupCode: string }) =>
   openCall<{ data: Challenge }>('/auth/signup', { method: 'POST', body: input }).then((r) => r.data)
 export const forgotPassword = (email: string) => openCall('/auth/forgot-password', { method: 'POST', body: { email } })
-export const resetPassword = (input: { token: string; newPassword: string }) => openCall('/auth/reset-password', { method: 'POST', body: input })
+export const resetPassword = (input: { email: string; code: string; newPassword: string }) => openCall('/auth/reset-password', { method: 'POST', body: input })

@@ -10,13 +10,14 @@ async function nextMail(to: string, known: number): Promise<string> {
   await expect.poll(() => mails(to).length, { timeout: 20_000 }).toBe(known + 1)
   return mails(to).at(-1) ?? ''
 }
-async function create(page: Page, password: string) {
+async function create(page: Page, code: string, password: string) {
+  await page.getByLabel('Código').fill(code)
   await page.getByLabel('Nova senha').fill(password)
   await page.getByLabel('Repita a senha').fill(password)
   await page.getByRole('button', { name: /^(Salvar senha|Tentar de novo)$/ }).click()
 }
 
-test('entrar só com e-mail e senha, e recuperar a senha pelo link do e-mail', async ({ browser, baseURL }) => {
+test('entrar só com e-mail e senha, e recuperar a senha com o código do e-mail', async ({ browser, baseURL }) => {
   test.setTimeout(120_000)
   const { email, password } = access('socio')
   const changed = `Vento-${Date.now().toString(36)}-Leve-9`
@@ -37,20 +38,14 @@ test('entrar só com e-mail e senha, e recuperar a senha pelo link do e-mail', a
   await page.getByRole('link', { name: 'Esqueci a senha' }).click()
   await expect(page.getByRole('textbox')).toHaveCount(1)
   await page.getByLabel('E-mail').fill(email)
-  await page.getByRole('button', { name: 'Enviar link' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Confira seu e-mail' })).toBeVisible()
+  await page.getByRole('button', { name: 'Enviar código' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Criar nova senha' })).toBeVisible()
 
-  const link = /https?:\S+\/redefinir#codigo=[A-Za-z0-9_-]{64}/.exec(await nextMail(email, known))?.[0] ?? ''
-  expect(new URL(link).port).toBe(new URL(baseURL ?? '').port)
-  const sent: string[] = []
-  page.on('request', (r) => sent.push(r.url()))
-  const { pathname, hash } = new URL(link)
-  await page.goto(pathname + hash)
-  await ready(page)
-  await expect(page.getByLabel(/[Cc]ódigo/)).toHaveCount(0)
-  await create(page, changed)
+  const code = /codigo: (\d{6})/.exec(await nextMail(email, known))?.[1] ?? ''
+  await create(page, code === '000000' ? '111111' : '000000', changed)
+  await expect(page.getByText(/Código incorreto, vencido ou já usado/)).toBeVisible()
+  await create(page, code, changed)
   await expect(page.getByText('Senha criada. Entre com ela.')).toBeVisible({ timeout: 15_000 })
-  expect(sent.filter((url) => url.includes(hash.slice(-64)) && !url.includes('#'))).toEqual([])
   expect(await nextMail(email, known + 1)).toContain('Sua senha da Orla foi trocada')
 
   // Quem estava dentro sai, e a senha antiga não vale mais.
@@ -61,11 +56,12 @@ test('entrar só com e-mail e senha, e recuperar a senha pelo link do e-mail', a
   await inside.getByRole('button', { name: 'Entrar' }).click()
   await expect(inside.getByText('E-mail ou senha incorretos.')).toBeVisible()
 
-  // O mesmo link não serve duas vezes.
-  await inside.goto(pathname + hash)
-  await ready(inside)
-  await create(inside, `${changed}-X`)
-  await expect(inside.getByText('Este link venceu ou já foi usado. Peça outro.')).toBeVisible()
+  // O mesmo código não serve duas vezes. O pedido repetido em menos de um minuto não manda outro.
+  await inside.getByRole('link', { name: 'Esqueci a senha' }).click()
+  await inside.getByLabel('E-mail').fill(email)
+  await inside.getByRole('button', { name: 'Enviar código' }).click()
+  await create(inside, code, `${changed}-X`)
+  await expect(inside.getByText(/Código incorreto, vencido ou já usado/)).toBeVisible()
 
   // Volta à senha de acessos.txt, para os outros testes.
   await enterWith(page, email, changed)

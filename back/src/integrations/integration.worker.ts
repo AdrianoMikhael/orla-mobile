@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type IntegrationJob, type Prisma } from "@prisma/client";
+import { type ChallengePurpose, type IntegrationJob, type Prisma } from "@prisma/client";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { decryptField, sha256 } from "../lib/crypto.js";
@@ -16,7 +16,7 @@ import { GatewayError, nextAttempt, providerResult, withDeadline } from "./trans
 const maxAttempts = 5;
 const emailPayload = z.discriminatedUnion("purpose", [
   z.object({
-    purpose: z.enum(["verify-email", "reset-password", "staff-invitation"]),
+    purpose: z.enum(["verify-email", "staff-invitation"]),
     token: z.string().regex(/^[A-Za-z0-9_-]{64}$/),
   }),
   z.object({ purpose: z.literal("password-changed") }),
@@ -55,6 +55,16 @@ async function sendPasswordNotice(job: IntegrationJob) {
   return true;
 }
 
+function accessCodeMail(purpose: ChallengePurpose, code: string) {
+  const mails = {
+    SIGNUP: ["Codigo para criar sua conta na Orla", "Se voce nao pediu uma conta, ignore esta mensagem."],
+    RESET: ["Codigo para criar uma nova senha na Orla", "Se voce nao pediu, ignore esta mensagem: sua senha continua a mesma."],
+    LOGIN: ["Codigo para entrar na Orla", `Se nao foi voce, alguem sabe a sua senha. Troque agora: ${env.frontendUrls[0]}/esqueci`],
+  } as const;
+  const [subject, warning] = mails[purpose];
+  return { subject, text: `Seu codigo: ${code}\n\nEle vale por 10 minutos e serve uma unica vez. Nao passe para ninguem.\n\n${warning}` };
+}
+
 async function sendAccessCode(job: IntegrationJob, { challengeId, code }: { challengeId: string; code: string }) {
   const challenge = await prisma.loginChallenge.findFirst({
     where: { id: challengeId, userId: job.referenceId, usedAt: null, expiresAt: { gt: new Date() } },
@@ -65,9 +75,7 @@ async function sendAccessCode(job: IntegrationJob, { challengeId, code }: { chal
     || challenge.user.status !== (signup ? "PENDING_VERIFICATION" : "ACTIVE")) return false;
   await withDeadline((signal) => emailGateway.send({
     to: challenge.user.email, messageId: job.id, signal,
-    subject: signup ? "Codigo para criar sua conta na Orla" : "Codigo para entrar na Orla",
-    text: `Seu codigo: ${code}\n\nEle vale por 10 minutos e serve uma unica vez. Nao passe para ninguem.\n\n`
-      + (signup ? "Se voce nao pediu uma conta, ignore esta mensagem." : `Se nao foi voce, alguem sabe a sua senha. Troque agora: ${env.frontendUrls[0]}/esqueci`),
+    ...accessCodeMail(challenge.purpose, code),
   }), env.INTEGRATION_TIMEOUT_MS);
   return true;
 }
@@ -82,15 +90,11 @@ async function sendAuthEmail(job: IntegrationJob, payload: unknown) {
   const eligibility = { tokenHash, userId: job.referenceId, usedAt: null, expiresAt: { gt: new Date() } };
   const fields = { user: { select: { email: true, status: true, deletedAt: true, role: true } } } as const;
   const invitation = purpose === "staff-invitation";
-  const verification = purpose !== "reset-password";
-  const record = verification
-    ? await prisma.emailVerificationToken.findFirst({ where: eligibility, select: fields })
-    : await prisma.passwordResetToken.findFirst({ where: eligibility, select: fields });
+  const record = await prisma.emailVerificationToken.findFirst({ where: eligibility, select: fields });
   if (!record || record.user.deletedAt || !canSignIn(record.user.role)
     || (invitation && record.user.role !== "STAFF" && record.user.role !== "MANAGER")
-    || record.user.status !== (verification ? "PENDING_VERIFICATION" : "ACTIVE")) return false;
+    || record.user.status !== "PENDING_VERIFICATION") return false;
 
-  const resetLink = `${env.frontendUrls[0]}/redefinir#codigo=${token}`;
   const messages = {
     "staff-invitation": {
       subject: "Convite para a equipe Orla",
@@ -99,14 +103,6 @@ async function sendAuthEmail(job: IntegrationJob, payload: unknown) {
     "verify-email": {
       subject: "Confirme seu e-mail na Orla",
       text: `Use este token no endpoint /api/v1/auth/verify-email: ${token}`,
-    },
-    "reset-password": {
-      subject: "Redefinicao de senha da Orla",
-      // Depois do # o codigo nao vai para o servidor das telas nem para os registros dele.
-      text: `Abra este link para criar uma nova senha. Ele vale por 20 minutos e serve uma unica vez. Se voce nao pediu, ignore esta mensagem: sua senha continua a mesma.\n\n${resetLink}`,
-      html: `<p>Toque no botao para criar uma nova senha. Ele vale por 20 minutos e serve uma unica vez.</p>`
-        + `<p><a href="${resetLink}" style="display:inline-block;padding:12px 24px;border-radius:24px;background:#14213a;color:#ffffff;text-decoration:none;font-weight:bold">Criar nova senha</a></p>`
-        + "<p>Se voce nao pediu, ignore esta mensagem: sua senha continua a mesma.</p>",
     },
   };
   await withDeadline((signal) => emailGateway.send({
