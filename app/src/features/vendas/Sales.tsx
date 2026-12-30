@@ -1,4 +1,4 @@
-import { Banknote, ChevronRight, CreditCard, Globe, Plus, QrCode, UsersRound, type LucideIcon } from 'lucide-react'
+import { Banknote, CalendarDays, ChevronRight, CreditCard, Globe, Plus, QrCode, UsersRound, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { usePersonName, useSales, type SaleFilters } from '@/api/queries'
 import type { Method, Sale } from '@/api/types'
@@ -47,7 +47,7 @@ export function Sales() {
         {sales.data && !stale && <p className="nums font-semibold text-white">{count(rows.length, 'venda', 'vendas')}{sales.hasNextPage ? ' na tela, há mais' : period === 'tudo' ? ' no total' : ' no período'}</p>}
         <p>{role === 'STAFF' ? 'Você vê só as vendas de balcão que você registrou.' : 'Da mais nova para a mais antiga.'}</p>
       </>}
-      actions={<><ButtonLink tone="ouro" size="lg" icon={<Plus aria-hidden />} to="/app/vendas/nova">Nova venda</ButtonLink><ButtonLink tone="noite" size="lg" icon={<UsersRound aria-hidden />} to="/app/clientes">Clientes</ButtonLink></>}
+      actions={<><ButtonLink tone="ouro" size="lg" icon={<Plus aria-hidden />} to="/app/vendas/nova">Nova venda</ButtonLink><ButtonLink tone="noite" size="lg" icon={<UsersRound aria-hidden />} to="/app/clientes">Clientes</ButtonLink><ButtonLink tone="noite" size="lg" icon={<CalendarDays aria-hidden />} to="/app/calendario">Calendário</ButtonLink></>}
       art={<GoodArt kind="celular" state="alvo" className="w-full" />}
     >
       <ViewTabs className="mb-3" label="Tipo de venda" value={view} onChange={(v) => set('ver', v)} options={[{ value: 'todas', label: 'Todas' }, { value: 'balcao', label: 'Balcão' }, ...(online ? [{ value: 'online' as const, label: 'Online' }] : []), { value: 'devolvidas', label: 'Devolvidas' }]} />

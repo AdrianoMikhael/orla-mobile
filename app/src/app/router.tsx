@@ -28,6 +28,7 @@ const appRoutes: RouteObject[] = [
   { path: 'vendas/:saleId', lazy: page(() => import('@/features/vendas/SalePage'), 'SalePage') },
   { path: 'vendas/:saleId/comprovante', lazy: page(() => import('@/features/vendas/Receipt'), 'Receipt') },
   { path: 'vendas/notas/:invoiceId', lazy: page(() => import('@/features/vendas/InvoicePage'), 'InvoicePage') },
+  { path: 'calendario', lazy: page(() => import('@/features/calendario/Calendar'), 'Calendar') },
   { path: 'clientes', lazy: page(() => import('@/features/clientes/Customers'), 'Customers') },
   { path: 'clientes/:customerId', lazy: page(() => import('@/features/clientes/CustomerPage'), 'CustomerPage') },
   { path: 'pos-venda', lazy: page(() => import('@/features/pos-venda/Warranties'), 'Warranties') },

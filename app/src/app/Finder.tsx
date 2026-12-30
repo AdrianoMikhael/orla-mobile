@@ -27,6 +27,7 @@ export function Finder({ arrive, className, onDone }: { arrive?: boolean; classN
       value: 'atalhos', label: 'Atalhos', icon: <Zap />,
       items: [
         { value: '/app/vendas/nova', label: 'Nova venda', description: 'Registrar uma venda de balcão' },
+        { value: '/app/calendario', label: 'Calendário', description: 'Vendas e movimentações de cada dia' },
         { value: '/app/clientes', label: 'Clientes', description: 'Cadastro, compras e pontos' },
         { value: '/app/caixa', label: 'Meu caixa', description: 'Abrir, conferir ou fechar' },
         ...(can(user.role, 'comprar') ? [{ value: '/app/compras', label: 'Compras', description: 'Pedidos a fornecedores' }] : []),

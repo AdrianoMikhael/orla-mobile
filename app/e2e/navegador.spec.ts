@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 
 /** As telas divididas entre as duas pessoas, para nenhum teste passar do limite de chamadas. */
 const routes: Record<Papel, string[]> = {
-  socio: ['/app/loja', '/app/estoque', '/app/compras', '/app/vendas', '/app/vendas/nova', '/app/clientes', '/app/pos-venda', '/app/caixa', '/app/senha', '/app/gestao', '/app/estoque/movimentos', '/app/gestao?aba=notas'],
+  socio: ['/app/loja', '/app/estoque', '/app/compras', '/app/vendas', '/app/vendas/nova', '/app/clientes', '/app/pos-venda', '/app/caixa', '/app/senha', '/app/gestao', '/app/estoque/movimentos', '/app/calendario', '/app/calendario?ver=estoque', '/app/gestao?aba=notas'],
   proprietario: ['/app/loja', '/app/caixa', '/app/gestao', '/app/gestao?aba=financeiro', '/app/gestao?aba=catalogo', '/app/gestao?aba=equipe', '/app/gestao?aba=auditoria'],
 }
 const settled = (page: Page) => page.waitForLoadState('networkidle').catch(() => undefined)

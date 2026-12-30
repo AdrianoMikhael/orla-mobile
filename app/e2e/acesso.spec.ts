@@ -58,6 +58,7 @@ test('entrar só com e-mail e senha, e recuperar a senha com o código do e-mail
 
   // O mesmo código não serve duas vezes. O pedido repetido em menos de um minuto não manda outro.
   await inside.getByRole('link', { name: 'Esqueci a senha' }).click()
+  await expect(inside.getByRole('textbox')).toHaveCount(1)
   await inside.getByLabel('E-mail').fill(email)
   await inside.getByRole('button', { name: 'Enviar código' }).click()
   await create(inside, code, `${changed}-X`)

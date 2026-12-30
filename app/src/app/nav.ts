@@ -8,6 +8,6 @@ export const nav: NavItem[] = [
   { to: '/app/pos-venda', label: 'Pós-venda', icon: ShieldCheck },
   { to: '/app/caixa', label: 'Caixa', icon: Wallet },
 ]
-/** Compras abastecem o estoque e clientes são de quem comprou: a aba acesa é a da área. */
+/** Compras abastecem o estoque e clientes e calendário são das vendas: a aba acesa é a da área. */
 export const isCurrent = (pathname: string, to: string): boolean =>
-  pathname === to || pathname.startsWith(`${to}/`) || (to === '/app/estoque' && pathname.startsWith('/app/compras')) || (to === '/app/vendas' && pathname.startsWith('/app/clientes'))
+  pathname === to || pathname.startsWith(`${to}/`) || (to === '/app/estoque' && pathname.startsWith('/app/compras')) || (to === '/app/vendas' && /^\/app\/(clientes|calendario)(\/|$)/.test(pathname))

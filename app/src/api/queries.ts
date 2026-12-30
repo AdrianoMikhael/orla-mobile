@@ -1,8 +1,10 @@
 import { keepPreviousData, QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useUser } from '@/app/data-context'
+import { monthPeriod } from '@/domain/calendar'
 import { can } from '@/domain/rules'
+import type { LocalDate } from '@/domain/time'
 import { ApiError, allPages, call } from './client'
-import type { AuditLog, Category, Channel, Contact, Customer, CustomerContact, Dashboard, FinanceSummary, InventoryRow, Invoice, InvoiceRow, InvoiceStatus, Item, LoyaltyEntry, Method, Movement, Page, Product, Purchase, PurchaseStatus, Sale, SaleDetail, SaleStatus, Shift, ShiftDetail, StockMovementPage, StoreProfile, Supplier, Unit, User, Variant, Warranty, WarrantyStatus } from './types'
+import type { AuditLog, Category, Channel, Contact, Customer, CustomerContact, Dashboard, FinanceSummary, InventoryRow, Invoice, InvoiceRow, InvoiceStatus, Item, LoyaltyEntry, Method, Movement, Page, Product, Purchase, PurchaseStatus, Sale, SaleDetail, SaleStatus, Shift, ShiftDetail, StockMovement, StockMovementPage, StoreProfile, Supplier, Unit, User, Variant, Warranty, WarrantyStatus } from './types'
 
 /** Assuntos do cache: a primeira parte de cada chave. Os comandos dizem quais mudaram. */
 export type Topic = 'itens' | 'estoque' | 'vendas' | 'clientes' | 'caixa' | 'garantias' | 'compras' | 'catalogo' | 'painel' | 'financeiro' | 'equipe' | 'auditoria' | 'notas' | 'loja'
@@ -85,6 +87,16 @@ export const useSales = (filters: SaleFilters = {}, limit = 20) => useInfiniteQu
   queryFn: ({ pageParam }) => call<Page<Sale>>('/store/sales', { query: { ...filters, limit, after: pageParam } }), getNextPageParam: (last) => last.meta.nextCursor,
 })
 export const useSale = (id: string | undefined) => useQuery({ queryKey: ['vendas', 'uma', id], queryFn: () => get<SaleDetail>(`/store/sales/${id}`), enabled: Boolean(id) })
+
+/** O mês do calendário, inteiro. O mês passado já não muda sozinho: fica guardado por mais tempo. */
+const monthOptions = (month: LocalDate) => ({ staleTime: Date.parse(monthPeriod(month).to) < Date.now() ? 10 * 60_000 : 20_000 })
+export const useSalesIn = (month: LocalDate, enabled = true) => useQuery({ queryKey: ['vendas', 'mes', month], queryFn: () => allPages<Sale>('/store/sales', monthPeriod(month)), enabled, ...monthOptions(month) })
+export const useStockIn = (month: LocalDate, enabled = true) => useQuery({ queryKey: ['estoque', 'mes', month], queryFn: () => allPages<StockMovement>('/admin/inventory/movements', monthPeriod(month)), enabled, ...monthOptions(month) })
+/** Devoluções feitas no mês, de vendas de qualquer data. Só o proprietário. */
+export function useRefundsIn(month: LocalDate, enabled = true) {
+  const user = useUser()
+  return useQuery({ queryKey: ['financeiro', 'devolucoes-mes', month], queryFn: () => allPages<Movement>('/store/finance/movements', { kind: 'REFUND', ...monthPeriod(month) }), enabled: enabled && can(user.role, 'financeiro'), ...monthOptions(month) })
+}
 
 /** Clientes do mais novo para o mais antigo. A busca vai no corpo do pedido: nome e telefone não ficam no endereço. */
 export const useCustomers = (search = '', limit = 20) => useInfiniteQuery({

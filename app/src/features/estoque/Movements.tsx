@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, ChevronRight } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { useStockMovements } from '@/api/queries'
 import type { StockMovement } from '@/api/types'
@@ -29,7 +29,7 @@ export function Movements() {
   const totals = query.data?.pages[0].meta.totals
   const stale = query.isPlaceholderData
   return (
-    <Page title="Entradas e saídas" back={<Back to="/app/estoque">Estoque</Back>} lead="O que entrou e o que saiu do estoque, da mais nova para a mais antiga." art={<GoodArt kind="caixa" state="alvo" className="w-full" />}>
+    <Page title="Entradas e saídas" back={<Back to="/app/estoque">Estoque</Back>} lead="O que entrou e o que saiu do estoque, da mais nova para a mais antiga." actions={<ButtonLink tone="noite" size="lg" icon={<CalendarDays aria-hidden />} to="/app/calendario?ver=estoque">Ver no calendário</ButtonLink>} art={<GoodArt kind="caixa" state="alvo" className="w-full" />}>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <ViewTabs label="Sentido" value={side} onChange={(v) => set('ver', v)} options={sides.map(([value, label]) => ({ value, label }))} />
         <ViewTabs label="Período" value={period} onChange={(v) => set('periodo', v)} options={periods.map(([value, label]) => ({ value, label }))} />
@@ -57,7 +57,7 @@ export function Movements() {
 const Total = ({ label, value }: { label: string; value: number }) => <div><dt className="text-[13px] text-tinta-2">{label}</dt><dd className="font-titulo text-[32px] leading-tight font-bold">{units(value)}</dd></div>
 
 /** Tocar abre a venda ou a compra. Ajuste, perda e contagem levam ao produto. */
-function MovementRow({ movement: m, named }: { movement: StockMovement; /** Mostra o produto; na página dele não é preciso. */ named?: boolean }) {
+export function MovementRow({ movement: m, named }: { movement: StockMovement; /** Mostra o produto; na página dele não é preciso. */ named?: boolean }) {
   const entered = m.quantity > 0
   const note = movementNote(m.reason)
   const to = m.reference ? `/app/${m.reference.kind === 'SALE' ? 'vendas' : 'compras'}/${m.reference.id}` : named ? `/app/estoque/${m.variant.id}` : null
