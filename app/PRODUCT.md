@@ -1,4 +1,4 @@
-# Orla Mobile
+# Planeta Imports
 
 Operação de uma loja de celulares, relógios, perfumes e acessórios. O front segue o layout do Bancada Certa; os dados vêm do backend em `../back`.
 
@@ -20,7 +20,7 @@ O servidor confere o papel em toda chamada. A tela só esconde o que ele recusar
 | --- | --- |
 | Loja | O que pede ação agora? |
 | Estoque | O que tem, o que falta? Compras abrem daqui |
-| Vendas | Vender, conferir, devolver, comprovante e nota. Clientes abrem daqui |
+| Vendas | Vender, conferir, devolver, comprovante e nota. Clientes e calendário abrem daqui |
 | Pós-venda | Em que etapa está cada garantia? |
 | Caixa | Quanto deveria ter na gaveta? |
 
@@ -47,6 +47,14 @@ Gestão, Trocar senha e Sair ficam no nome da pessoa.
 - Um ponto a cada R$ 10,00 pagos, sem fração. Devolver estorna os pontos. Não há resgate.
 - Desconto em % ou em reais, sempre menor que a venda. Não há limite por cargo: fica na auditoria.
 - Devolução em venda com desconto volta só o que foi pago.
+
+## Calendário
+
+- Um mês por vez. Cada dia mostra o valor vendido e o número de vendas; a cor fica mais forte perto do melhor dia do mês.
+- Tocar no dia abre a lista dele. Entradas e saídas ficam em outra aba, para gerente e proprietário.
+- Vale o fuso da loja: a venda das 23h fica no dia dela.
+- Venda devolvida continua contada no dia em que foi feita. A devolução aparece no dia em que saiu o dinheiro, só para o proprietário.
+- Venda cancelada ou não paga aparece na lista, sem somar.
 
 ## O que o backend não tem
 

@@ -1,4 +1,4 @@
-# Orla Mobile
+# Planeta Imports
 
 Front da operação da loja. Conversa com o backend em `../back`.
 
@@ -47,4 +47,6 @@ Em outro servidor, defina `VITE_API_URL` antes do build e inclua o endereço do 
 | `src/features` | Uma pasta por área |
 | `src/components` | Vidro, peças de interface e desenhos |
 
-Produto em [PRODUCT.md](PRODUCT.md), visual em [DESIGN.md](DESIGN.md).
+Produto em [PRODUCT.md](PRODUCT.md), visual em [DESIGN.md](DESIGN.md), ajustes no vidro em [OTIMIZACAO-VIDRO.md](OTIMIZACAO-VIDRO.md).
+
+O projeto nasceu como Orla Mobile. O nome antigo segue em chaves internas, no prefixo `ORL-` das vendas e nos e-mails do servidor.
