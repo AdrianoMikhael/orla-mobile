@@ -216,6 +216,12 @@ export type GlassLens = {
    * ancestors' (1 when omitted). Glass that melts into its neighbours (COHESION) is measured with it.
    */
   scale?: number
+  /**
+   * (Ajuste da loja, OTIMIZACAO-VIDRO.md 1.) The host's box on screen as this lens read it. Given
+   * only by glass whose lens depends on nothing but that box and what its view wakes the engine
+   * for: while the box and the light on it are the same, the frame is known to be the same too.
+   */
+  rest?: { width: number; height: number }
 }
 
 export type GlassView = {
@@ -2138,7 +2144,7 @@ function createEngine(): GlassEngine | null {
     return false
   }
   /** What a view's canvas shows now: its uniforms (empty = nothing usable) and its CSS box. */
-  const shown = new WeakMap<GlassView, { sent: number[]; box: string; only: { x: number; y: number; w: number; h: number } | null }>()
+  const shown = new WeakMap<GlassView, { sent: number[]; box: string; only: { x: number; y: number; w: number; h: number } | null; last?: { m: GlassLens; aim: number; mix: number; dpr: number } | null }>()
 
   const views = new Set<GlassView>()
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -2293,6 +2299,8 @@ function createEngine(): GlassEngine | null {
       return changed
     }
     const lit = f.by !== -1 || f.key || f.hold > 0
+    // (Ajuste da loja, OTIMIZACAO-VIDRO.md 2.) Out and at rest: nothing to advance until the next press.
+    if (!lit && f.glow.x === 0 && f.glow.v === 0) return false
     const holding = f.hold > 0
     f.hold = Math.max(0, f.hold - dt)
     const tune = flashTune(f.small, f.brief)
@@ -2414,6 +2422,34 @@ function createEngine(): GlassEngine | null {
     at.sx = even ? 1 : sx
     at.sy = even ? 1 : sy
     return moving
+  }
+
+  /**
+   * (Ajuste da loja, OTIMIZACAO-VIDRO.md 1.) Only the cursor moved, and this glass would come out
+   * exactly as it is on its canvas: same box, same light, nothing behind it to read again. Asked
+   * before the lens is worked out, so a cursor crossing the page costs the far glass one box each.
+   * `relit`: only the way the light comes from is new, so the lens it had is drawn again as it was.
+   */
+  const unmoved = (v: GlassView): 'same' | 'relit' | null => {
+    const on = shown.get(v)
+    const last = on?.last
+    const box = last?.m.rest
+    if (!on?.sent.length || !last || !box || beam.id !== -1 || turning.has(v)) return null
+    const lit = lights.get(v)
+    if (lit && (lit.press || lit.key || lit.glow.x !== 0)) return null
+    const a = mirrored.get(v)
+    if (a && (a.due || a.since)) return null
+    const { m } = last
+    if (m.refraction) {
+      const p = painted.get(v)
+      if (!p || (pointer.active && Math.abs(pointer.x - m.screenX) <= m.width / 2 + POINTER_NEAR.reach && Math.abs(pointer.y - m.screenY) <= m.height / 2 + POINTER_NEAR.reach)) return null
+      if (performance.now() - p.near <= POINTER_NEAR.after) return null
+    }
+    if (last.dpr !== Math.min(window.devicePixelRatio || 1, 2)) return null
+    const r = hostOf(v)?.getBoundingClientRect()
+    if (!(r && r.width === box.width && r.height === box.height && r.left + r.width / 2 === m.screenX && r.top + r.height / 2 === m.screenY)) return null
+    const { aim, mix } = aimOf(m)
+    return aim === last.aim && mix === last.mix ? 'same' : 'relit'
   }
 
   /** The way the cursor light comes from for a lens (uLightDir, as an angle), and how much the rim leans to it (uLightMix). */
@@ -2793,6 +2829,7 @@ function createEngine(): GlassEngine | null {
     const m = read !== undefined ? read : v.lens(refresh)
     let on = shown.get(v)
     if (!on) shown.set(v, (on = { sent: [], box: '', only: null }))
+    on.last = null
     if (!m || m.width < 2 || m.height < 2) {
       v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height)
       on.sent.length = 0
@@ -3156,6 +3193,7 @@ function createEngine(): GlassEngine | null {
     // What of the canvas this frame draws: where it is anything but empty, inside what of it shows.
     // (`glow`, not the lens's own: a press's light is the engine's.)
     const only = partShown(shownOf(m, dpr, devW, devH, count, glow), m.window, dpr, devW, devH)
+    if (m.rest) on.last = { m, aim, mix: lightMix, dpr }
     // The same layers, the same part and the same uniforms as the frame on the canvas: nothing to draw.
     if (fresh && on.sent.length === sent.length && sameBox(on.only, only) && !differs(on.sent, unit * dpr)) return
     on.sent = sent.slice()
@@ -3333,8 +3371,10 @@ function createEngine(): GlassEngine | null {
         v.repaint = false
         // Only the light moved: the layers are as they were, so they are not painted again.
         const lightOnly = !(moving || glowing || refresh || again)
+        const rest = lightOnly && !kept && !melts && !fading ? unmoved(v) : null
+        if (rest === 'same') continue
         if (melts) due.push({ v, refresh, repaint: moving || refresh || again, kept, lightOnly })
-        else draw(v, refresh, moving || refresh || again, undefined, kept, lightOnly)
+        else draw(v, refresh, moving || refresh || again, rest ? shown.get(v)?.last?.m : undefined, kept, lightOnly)
       }
     }
     if (melting && (due.length || regroup)) {

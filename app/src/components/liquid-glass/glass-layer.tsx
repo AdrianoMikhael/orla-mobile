@@ -1196,6 +1196,7 @@ export function GlassLayer({
           screenY: rect.top + rect.height / 2,
           // The host's scale on screen (its own and its ancestors'), without a pull's stretch, which the canvas undoes.
           scale: rect.width / Math.max(w * px, 1e-3),
+          rest: live ? undefined : rect,
         }
       },
       drawn: () => {
