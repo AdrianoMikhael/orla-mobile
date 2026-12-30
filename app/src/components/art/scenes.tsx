@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import type { GoodKind } from '@/domain/goods'
-import { Arcs, at, back, Block, flank, floor, Guides, hull, Layer, matrix, move, on, path, Rim, round, rounded, solid, U, wall, type P } from './iso'
+import { Planet, at, back, Block, flank, floor, Guides, hull, Layer, matrix, move, on, path, Rim, round, rounded, solid, U, wall, type P } from './iso'
 
 /** Cada cena é desenhada fechada; `aim` diz onde a etiqueta nasce com o produto fechado e aberto. */
 export interface Scene { shadow: readonly [cx: number, cy: number, rx: number, ry: number]; aim: readonly [closed: P, open: P]; art: ReactNode }
@@ -86,7 +86,7 @@ const perfume: Scene = {
       <Layer shift={pumpShift}><path d={path([at(F, neck[0], neck[1], FH), at(F, neck[0], neck[1], 60), at(F, neck[0] + 6, neck[1], 22)], true)} className="tubo" /><path d={path([at(F, neck[0], neck[1], FH), at(F, neck[0], neck[1], 60), at(F, neck[0] + 6, neck[1], 22)], true)} className="tubo-luz" /></Layer>
       <Block shape={bottle} plane={top(FH)} by={down(FH)} face="vidro" side="vidro" />
       <g transform={matrix(wall(F, 0, FD, FH))}>
-        <rect x={27} y={52} width={74} height={58} rx={4} className="rotulo" /><Arcs x={47} y={55} size={34} /><path d="M44 90h40M52 98h24" className="risco" />
+        <rect x={27} y={52} width={74} height={58} rx={4} className="rotulo" /><Planet x={47} y={55} size={34} /><path d="M44 90h40M52 98h24" className="risco" />
         <path d="M14 20v88M20 16v40" className="risco" />
       </g>
       <Guides from={[at(F, neck[0] - 19, neck[1], FH), at(F, neck[0] + 19, neck[1], FH)]} to={capShift} />
@@ -154,7 +154,7 @@ const earbuds: Scene = {
       <Guides from={[at(E, 4, ED / 2, EH), at(E, EW - 4, ED / 2, EH)]} to={lidShift} />
       <g transform={matrix(wall(E, 0, ED, EH))}><circle cx={EW / 2} cy={17} r={2.6} className="miolo" /></g>
       <Layer shift={lidShift}>
-        <Block shape={pod} plane={floor(E, 0, 0, EH + EL)} by={down(EL)}><path d={path(rounded(12, 12, EW - 24, ED - 24, 34, 10))} className="risco" /><Arcs x={EW / 2 - 24} y={ED / 2 - 26} size={48} /></Block>
+        <Block shape={pod} plane={floor(E, 0, 0, EH + EL)} by={down(EL)}><path d={path(rounded(12, 12, EW - 24, ED - 24, 34, 10))} className="risco" /><Planet x={EW / 2 - 24} y={ED / 2 - 26} size={48} /></Block>
       </Layer>
     </>
   ),
@@ -176,14 +176,14 @@ const crate: Scene = {
         <Block shape={rounded(7, 7, CW - 14, CD - 14, 4)} plane={floor(C, 0, 0, CH - 26)} by={down(16)}>
           <rect x={22} y={20} width={CW - 44} height={CD - 40} rx={12} className="poco" />
         </Block>
-        <Block shape={rounded(30, 27, CW - 60, CD - 54, 9)} plane={floor(C, 0, 0, CH - 16)} by={down(10)}><rect x={36} y={33} width={CW - 72} height={CD - 66} rx={5} className="risco" /><Arcs x={CW / 2 - 12} y={CD / 2 - 13} size={24} /></Block>
+        <Block shape={rounded(30, 27, CW - 60, CD - 54, 9)} plane={floor(C, 0, 0, CH - 16)} by={down(10)}><rect x={36} y={33} width={CW - 72} height={CD - 66} rx={5} className="risco" /><Planet x={CW / 2 - 12} y={CD / 2 - 13} size={24} /></Block>
       </Layer>
       <path d={path([at(C, 0, CD, CH), at(C, CW, CD, CH), at(C, CW, CD, 0), at(C, 0, CD, 0)])} className="corpo" />
       <path d={path([at(C, CW, CD, CH), at(C, CW, 0, CH), at(C, CW, 0, 0), at(C, CW, CD, 0)])} className="lado" />
       <g transform={matrix(wall(C, 0, CD, CH))}><path d="M14 64h44M14 72h30M14 80h36" className="risco" /><path d="M112 62v20M116 62v20M121 62v20M124 62v20M129 62v20M134 62v20" className="traco" /></g>
       <Guides from={[at(C, 0, CD, CH), at(C, CW, CD, CH), at(C, CW, 0, CH)]} to={boxLid} />
       <Layer shift={boxLid}>
-        <Block shape={rounded(-4, -4, CW + 8, CD + 8, 2, 2)} plane={floor(C, 0, 0, CH + 5)} by={down(34)}><Arcs x={CW / 2 - 32} y={CD / 2 - 34} size={64} /></Block>
+        <Block shape={rounded(-4, -4, CW + 8, CD + 8, 2, 2)} plane={floor(C, 0, 0, CH + 5)} by={down(34)}><Planet x={CW / 2 - 32} y={CD / 2 - 34} size={64} /></Block>
         <path d={path([at(C, CW + 4, CD + 4, CH + 5), at(C, CW + 4, CD + 4, CH - 29)], true)} className="risco" />
       </Layer>
     </>
@@ -219,7 +219,7 @@ const charger: Scene = {
       <Layer shift={plateShift}>
         <Guides from={[on(plug, [14, 14]), on(plug, [KW - 14, KH - 14])]} to={[coreShift[0] - plateShift[0], coreShift[1] - plateShift[1]]} />
         <Block shape={brick} plane={plug} by={back(12)}>
-          <path d="M22 66 38 40H84L100 66 84 92H38Z" className="poco" strokeLinejoin="round" /><Arcs x={KW / 2 - 11} y={100} size={22} />
+          <path d="M22 66 38 40H84L100 66 84 92H38Z" className="poco" strokeLinejoin="round" /><Planet x={KW / 2 - 11} y={100} size={22} />
         </Block>
         {pins.map((p) => <Block key={p[0]} shape={round(p[0], p[1], 6)} plane={move(plug, back(-30))} by={back(30)} face="pino" />)}
       </Layer>
@@ -241,7 +241,7 @@ const Tip = ({ x, y, turn = 0, wide = false }: { x: number; y: number; turn?: nu
     <path d={path(rounded(-11, -46, 26, 34, 5))} className="lado" /><path d={path(rounded(-14, -45, 26, 34, 5))} className="corpo" />
     <path d={path(wide ? rounded(-10, -67, 18, 22, 1.5) : rounded(-9, -60, 16, 15, 5))} className="pino" />
     {wide ? <path d="M-6-61h4v5h-4ZM0-61h4v5h-4Z" className="poco" /> : <path d="M-4-53h6" className="traco" />}
-    <Arcs x={-8} y={-37} size={14} />
+    <Planet x={-8} y={-37} size={14} />
   </g>
 )
 const cable: Scene = {
@@ -283,7 +283,7 @@ const cover3: Scene = {
         <Block shape={skin(5, 21)} plane={move(cover, back(12))} by={back(9)}>
           <path d={path(rounded(15, 15, 42, 46, 12))} className="risco" />
           {lenses.map(([x, y]) => <g key={`${x}-${y}`}><circle cx={x} cy={y} r={8} className="risco" /><circle cx={x} cy={y} r={3.4} className="miolo" /></g>)}
-          <Arcs x={SW / 2 - 16} y={108} size={32} />
+          <Planet x={SW / 2 - 16} y={108} size={32} />
         </Block>
       </Layer>
       <Layer shift={coverMid}>
@@ -295,7 +295,7 @@ const cover3: Scene = {
         <Guides from={[on(cover, [14, 14]), on(cover, [SW - 14, SH - 14])]} to={[coverMid[0] - coverShift[0], coverMid[1] - coverShift[1]]} />
         <Rim shape={cover2} plane={cover} by={back(16)} />
         <path d={`${path(cover2)}${path(hole)}`} fillRule="evenodd" transform={matrix(cover)} className="vidro" />
-        <g transform={matrix(cover)}><path d={path(rounded(8, 8, 56, 60, 18))} className="risco" /><path d={path(rounded(5, 5, SW - 10, SH - 10, 21))} className="risco" /><Arcs x={SW / 2 - 12} y={108} size={36} /><path d="M18 200 34 172M18 184l8-14" className="risco" /></g>
+        <g transform={matrix(cover)}><path d={path(rounded(8, 8, 56, 60, 18))} className="risco" /><path d={path(rounded(5, 5, SW - 10, SH - 10, 21))} className="risco" /><Planet x={SW / 2 - 12} y={108} size={36} /><path d="M18 200 34 172M18 184l8-14" className="risco" /></g>
         <g transform={matrix({ a: back(1), b: [0, 1], o: on(cover, [SW, 0]) })}><path d="M5 62h6v22H5ZM5 94h6v36H5Z" className="risco" /></g>
       </Layer>
     </>
@@ -310,7 +310,7 @@ const film: Scene = {
     <>
       <Layer shift={coverBack}>
         <Block shape={skin(3, 23)} plane={move(cover, back(10))} by={back(11)}>
-          <path d={path(skin(8, 18))} className="poco" /><rect x={SW / 2 - 15} y={14} width={30} height={9} rx={4.5} className="miolo" /><Arcs x={SW / 2 - 18} y={92} size={36} /><path d={`M${SW / 2 - 16} 206h32`} className="traco" />
+          <path d={path(skin(8, 18))} className="poco" /><rect x={SW / 2 - 15} y={14} width={30} height={9} rx={4.5} className="miolo" /><Planet x={SW / 2 - 18} y={92} size={36} /><path d={`M${SW / 2 - 16} 206h32`} className="traco" />
         </Block>
       </Layer>
       <Layer shift={coverMid}>
@@ -346,14 +346,14 @@ const speaker: Scene = {
       <Block shape={round(0, 0, 40)} plane={slice(BL - 8)} by={along(-(BL - 16))} face="lado" side="corpo" />
       {[40, 122].map((u) => <g key={u} transform={matrix(move(wall(B, u, 0, 0), [-22, 10]))}><circle r={27} className="poco" /><circle r={20} className="risco" /><circle r={9} className="miolo" /></g>)}
       <Layer shift={capRight}>
-        <Block shape={round(0, 0, 47)} plane={slice(BL)} by={along(-10)}><circle r={37} className="poco" /><circle r={27} className="risco" /><circle r={13} className="miolo-face" /><Arcs x={-8} y={-9} size={16} /></Block>
+        <Block shape={round(0, 0, 47)} plane={slice(BL)} by={along(-10)}><circle r={37} className="poco" /><circle r={27} className="risco" /><circle r={13} className="miolo-face" /><Planet x={-8} y={-9} size={16} /></Block>
       </Layer>
       <Guides from={[at(B, 14, 0, 44), at(B, BL - 14, 0, 44)]} to={grilleShift} />
       <Layer shift={grilleShift}>
         <Block shape={round(0, 0, 46)} plane={slice(BL - 10)} by={along(-(BL - 14))} face="vidro" side="vidro" />
         <g transform={matrix(move(wall(B, 0, 0, 0), [-22, 10]))}>
           {Array.from({ length: 5 }, (_, row) => <path key={row} d={`M${20 + (row % 2) * 4} ${-24 + row * 12}H${BL - 22}`} className="malha" />)}
-          <Arcs x={BL / 2 - 26} y={-19} size={40} />
+          <Planet x={BL / 2 - 26} y={-19} size={40} />
         </g>
         <g transform={matrix(floor(B, 0, 0, 44))}><path d="M58 0h12M64-6v12M84 0h12" className="traco" /><circle cx={112} cy={0} r={5} className="risco" /></g>
       </Layer>

@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom'
 import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 /** Azul da marca, do rastro para a frente da onda. */
-const colors = ['#10285e', '#2455c7', '#86b0ff', '#e6efff']
+const colors = ['#041c5c', '#0057f0', '#6aaeff', '#e4f0ff']
 
 /** A onda cobre a tela bem antes disto. */
 const STUCK_MS = 2_500

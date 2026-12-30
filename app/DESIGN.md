@@ -7,6 +7,7 @@ Mesmo layout do Bancada Certa, a pedido do usuário. Mudam paleta, marca, desenh
 - **Navegação** em cápsulas de vidro sobre o palco: marca, cinco abas com lente, busca, Nova venda e conta. No celular, doca no rodapé.
 - **Loja**: a pendência mais urgente no palco, com o produto em raio-X e uma ação. Abaixo, Agir agora em cartões grandes; Esperando e Andando em compactos.
 - **Detalhe** em página própria: caminho do registro, próxima ação, ficha e painéis.
+- **Calendário**: o mês à esquerda e a lista do dia à direita; no celular, a lista fica embaixo. O azul da casa cresce com o valor do dia, sempre com o número escrito.
 - **Clientes**: lista e página no padrão do app, com o saldo de pontos no cartão de vidro. O Bancada Certa não tem essa tela.
 - **Celular**: a ação principal fica presa ao rodapé.
 
@@ -21,21 +22,21 @@ Dez produtos em SVG próprio: celular, relógio, perfume, fone, carregador, cabo
 | Em ordem | Verde |
 | Assunto da tela | Azul aceso |
 
-O fundo do palco são linhas de orla, com pulsos de luz só na Loja.
+O fundo do palco são órbitas do planeta da marca, com pulsos de luz só na Loja. O planeta com anel aparece também nos produtos.
 
 ## Cores
 
 | Nome | Valor | Uso |
 | --- | --- | --- |
-| Azul-noite | `#0C1730` | Palco |
-| Tinta | `#14213A` | Texto, ação principal |
-| Tinta suave | `#55637A` | Texto de apoio |
-| Fundo | `#F3F6FB` | Página |
+| Espaço | `#05070D` | Palco, com luz azul nos cantos |
+| Tinta | `#0B1120` | Texto, ação principal |
+| Tinta suave | `#525D70` | Texto de apoio |
+| Fundo | `#F3F5F9` | Página |
 | Superfície | `#FFFFFF` | Cartões e campos |
-| Azul | `#2455C7` | Marca e controles |
-| Azul de texto | `#1F4BB3` | Links |
-| Azul-luz | `#86B0FF` | Ação e sinais sobre o palco |
-| Vermelho da marca | `#B83A4B` | Só no traço da marca e no "agora" |
+| Azul | `#0057F0` | Marca e controles |
+| Azul de texto | `#004BD1` | Links |
+| Azul-luz | `#6AAEFF` | Ação e sinais sobre o palco |
+| Azul da marca | `#0099FF` | Só na logo e no "agora" da cronologia |
 | Ok, atenção, perigo | `#26704F`, `#8A4B0C`, `#A3243B` | Estados, sempre com ícone e texto |
 
 ## Tipo, material e movimento

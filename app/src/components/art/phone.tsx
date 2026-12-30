@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cx } from '@/components/ui/cx'
 import type { PhonePart } from '@/domain/goods'
-import { Arcs, back, Block, Guides, Layer, matrix, move, on, path, Rim, rounded, type P, type Plane } from './iso'
+import { Planet, back, Block, Guides, Layer, matrix, move, on, path, Rim, rounded, type P, type Plane } from './iso'
 
 /*
  * O celular em pé, um pouco inclinado. As peças são desenhadas planas, com as cores das variáveis
@@ -107,7 +107,7 @@ export function Phone({ part, state }: { part?: PhonePart | null; state: string 
             {[[73.5, 24], [73.5, 44], [91.5, 34]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={8.5} {...bare} />)}
             {[36, 29].map((r) => <circle key={r} cx={W / 2} cy={118} r={r} {...bare} opacity={0.8} />)}
             <path d={`M${W / 2} 158v26`} {...bare} opacity={0.8} />
-            <Arcs x={W / 2 - 15} y={103} size={30} />
+            <Planet x={W / 2 - 15} y={103} size={30} />
           </Block>
         </g>
       </Layer>
@@ -132,7 +132,7 @@ export function Phone({ part, state }: { part?: PhonePart | null; state: string 
             <rect x={5} y={5} width={W - 10} height={H - 10} rx={17} {...bare} />
             <rect x={W / 2 - 15} y={11} width={30} height={9} rx={4.5} {...solid} /><circle cx={W / 2 + 9} cy={15.5} r={2.2} {...bare} />
             <path d="M16 128 66 40M16 156 84 36" {...bare} opacity={0.5} />
-            {!seeThrough && <Arcs x={W / 2 - 17} y={136} size={34} />}
+            {!seeThrough && <Planet x={W / 2 - 17} y={136} size={34} />}
             <path d={`M${W / 2 - 16} 208h32`} {...bare} strokeWidth={2} />
           </g>
         </g>

@@ -77,10 +77,16 @@ const fmt = (options: Intl.DateTimeFormatOptions) => {
 const shortDate = fmt({ day: '2-digit', month: '2-digit' })
 const fullDate = fmt({ day: '2-digit', month: '2-digit', year: 'numeric' })
 const weekday = fmt({ weekday: 'short' })
+const longDay = fmt({ weekday: 'long', day: 'numeric', month: 'long' })
+const longMonth = fmt({ month: 'long', year: 'numeric' })
 
 export const formatShortDate = (date: LocalDate): string => shortDate(noon(date))
 export const formatFullDate = (date: LocalDate): string => fullDate(noon(date))
 export const formatWeekday = (date: LocalDate): string => weekday(noon(date)).replace('.', '')
+/** `quarta-feira, 30 de dezembro` */
+export const formatDay = (date: LocalDate): string => longDay(noon(date))
+/** `dezembro de 2026` */
+export const formatMonth = (date: LocalDate): string => longMonth(noon(date))
 export const formatDateTime = (value: Instant): string => `${formatFullDate(localDateOf(value))}, ${localTimeOf(value)}`
 
 export function relativeDay(date: LocalDate, today: LocalDate): string | null {

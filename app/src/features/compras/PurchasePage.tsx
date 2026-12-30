@@ -55,13 +55,13 @@ function Sheet({ purchase: p }: { purchase: Purchase }) {
           <div className="min-w-0">
             <Back to="/app/compras">Compras</Back>
             <PageTitle name={`Compra ${shortNumber(p.number)}, ${p.supplier.name}`} className="text-[32px] leading-[1.06] font-bold lg:text-[44px]"><BlurText>{p.supplier.name}</BlurText></PageTitle>
-            <p className="nums mt-1.5 text-[#c9d5ec]">Compra <span title={p.number}>{shortNumber(p.number)}</span>, {count(p.items.length, 'item', 'itens')}</p>
+            <p className="nums mt-1.5 text-[#c8d3e6]">Compra <span title={p.number}>{shortNumber(p.number)}</span>, {count(p.items.length, 'item', 'itens')}</p>
             <PurchaseTrail large status={p.status} className="mt-6 max-w-[620px]" />
             {receivable && (
               <section aria-label="Próxima ação" className="mt-6 max-w-[620px]">
                 <GlassCard tint={0.5} className="rounded-[30px] p-5 text-fundo">
                   <p className="text-[21px] leading-tight font-semibold">{missing === 1 ? 'Falta' : 'Faltam'} {units(missing)}</p>
-                  <p className="mt-1 text-[#c9d5ec] wrap-anywhere">{late ? 'A previsão já passou. ' : ''}{good?.name}{p.items.filter((l) => missingOf(l) > 0).length > 1 && ' e outros'}</p>
+                  <p className="mt-1 text-[#c8d3e6] wrap-anywhere">{late ? 'A previsão já passou. ' : ''}{good?.name}{p.items.filter((l) => missingOf(l) > 0).length > 1 && ' e outros'}</p>
                   {!phone && <div className="mt-4">{receive}</div>}
                 </GlassCard>
               </section>

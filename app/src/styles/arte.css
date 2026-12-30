@@ -1,6 +1,6 @@
-/* Arte da Orla: linhas de maresia dos palcos e os produtos desenhados em raio-X. Importado por app.css. */
+/* Arte da Planeta Imports: órbitas dos palcos e os produtos desenhados em raio-X. Importado por app.css. */
 @layer orla {
-  .maresia {
+  .orbitas {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -10,16 +10,16 @@
     border-radius: inherit;
     fill: none;
     & path {
-      stroke: rgb(196 214 250 / 0.1);
+      stroke: rgb(150 190 255 / 0.13);
       stroke-width: 1.5;
     }
     & circle {
-      stroke: rgb(196 214 250 / 0.2);
+      stroke: rgb(170 205 255 / 0.45);
       stroke-width: 1.5;
-      fill: #13213f;
+      fill: #0a1430;
     }
     & .pulso {
-      stroke: var(--color-azul-luz, #86b0ff);
+      stroke: var(--color-azul-luz, #6aaeff);
       stroke-width: 2;
       stroke-linecap: round;
       stroke-dasharray: 4 196;
@@ -28,26 +28,29 @@
       animation: pulso 9s linear infinite;
     }
   }
+  .orbitas[data-fora] .pulso {
+    animation-play-state: paused;
+  }
   .palco[data-quieto] .pulso {
     display: none;
   }
 
   /* Produto desenhado: corpo translúcido, com a peça ou o conjunto aceso na cor do estado. */
   .aparelho {
-    --p-traco: rgb(208 222 250 / 0.44);
-    --p-face: rgb(208 222 250 / 0.07);
-    --p-forte: rgb(208 222 250 / 0.34);
-    --corpo: #1e2f58;
-    --lado: #0b152d;
-    --poco: #101c3b;
+    --p-traco: rgb(208 221 242 / 0.44);
+    --p-face: rgb(208 221 242 / 0.07);
+    --p-forte: rgb(208 221 242 / 0.34);
+    --corpo: #16264c;
+    --lado: #070c19;
+    --poco: #0b1531;
     --contorno: rgb(222 232 252 / 0.64);
-    --vidro: rgb(150 184 246 / 0.14);
-    --lustro: rgb(170 200 255 / 0.13);
+    --vidro: rgb(130 180 255 / 0.14);
+    --lustro: rgb(170 205 255 / 0.13);
     --chao: rgb(3 7 18 / 0.55);
-    --base: #0c1730;
-    --azul: #86b0ff;
-    --azul-face: rgb(84 136 246 / 0.66);
-    --azul-forte: #dbe7ff;
+    --base: #05070d;
+    --azul: #6aaeff;
+    --azul-face: rgb(20 112 255 / 0.68);
+    --azul-forte: #d9eaff;
     --ambar: #ffcf7d;
     --ambar-face: rgb(240 176 78 / 0.72);
     --ambar-forte: #ffe3ad;
@@ -58,8 +61,8 @@
     --coral-face: rgb(255 120 110 / 0.14);
     --coral-forte: rgb(255 157 146 / 0.4);
     /* Corpo e lateral de um item cheio, por estado. */
-    --azul-corpo: #4a7bdc;
-    --azul-lado: #1f3d84;
+    --azul-corpo: #2272f2;
+    --azul-lado: #0b3a9c;
     --ambar-corpo: #c8933a;
     --ambar-lado: #6a4915;
     --verde-corpo: #489a6d;
@@ -142,8 +145,8 @@
     /* Item sozinho: volume cheio, sem abrir com o cartão. */
     & .solo {
       --abre: 0;
-      --corpo: var(--solo-corpo, #2c4378);
-      --lado: var(--solo-lado, #14224a);
+      --corpo: var(--solo-corpo, #1e3a7c);
+      --lado: var(--solo-lado, #0c1a42);
       & .lamina { fill: color-mix(in oklab, var(--corpo) 72%, transparent); stroke: var(--contorno); stroke-width: 1.3; }
       &.acesa {
         --p-traco: color-mix(in oklab, var(--luz) 88%, var(--luz-lado));
@@ -168,7 +171,7 @@
     & .etiqueta {
       & path { stroke: var(--luz, var(--contorno)); stroke-width: 1.4; opacity: 0.8; }
       & circle { fill: var(--luz, var(--contorno)); }
-      & text { fill: var(--letra, #f3f6fb); font-size: 21px; font-weight: 650; }
+      & text { fill: var(--letra, #f3f5f9); font-size: 21px; font-weight: 650; }
       & .menor { fill: var(--luz, var(--contorno)); font-size: 14.5px; font-weight: 550; }
     }
   }
@@ -187,19 +190,19 @@
 
   /* Sobre o papel claro, o mesmo desenho em tinta. */
   .claro .aparelho, .aparelho.claro {
-    --p-traco: rgb(20 33 58 / 0.44);
-    --p-face: rgb(20 33 58 / 0.05);
-    --p-forte: rgb(20 33 58 / 0.28);
-    --corpo: #e6edf9;
-    --lado: #b3c1da;
-    --poco: #d3ddef;
-    --contorno: rgb(20 33 58 / 0.62);
+    --p-traco: rgb(11 17 32 / 0.44);
+    --p-face: rgb(11 17 32 / 0.05);
+    --p-forte: rgb(11 17 32 / 0.28);
+    --corpo: #e6ecf6;
+    --lado: #b1bdd1;
+    --poco: #d2dbea;
+    --contorno: rgb(11 17 32 / 0.62);
     --vidro: rgb(250 252 255 / 0.5);
     --lustro: rgb(255 255 255 / 0.42);
-    --chao: rgb(30 52 100 / 0.2);
-    --letra: #14213a;
-    --azul: #2455c7;
-    --azul-face: rgb(112 156 246 / 0.75);
+    --chao: rgb(16 32 70 / 0.2);
+    --letra: #0b1120;
+    --azul: #0057f0;
+    --azul-face: rgb(80 146 255 / 0.75);
     --ambar: #a3650f;
     --ambar-face: rgb(232 168 70 / 0.8);
     --verde: #1f6b45;
@@ -207,11 +210,11 @@
     --coral: #a3243b;
     --coral-face: rgb(163 36 59 / 0.12);
     --coral-forte: rgb(163 36 59 / 0.35);
-    --base: #f3f6fb;
-    --solo-corpo: #cfdbf1;
-    --solo-lado: #8fa4cb;
-    --azul-corpo: #7ea6f3;
-    --azul-lado: #2f56ab;
+    --base: #f3f5f9;
+    --solo-corpo: #ccdaf3;
+    --solo-lado: #8a9dc2;
+    --azul-corpo: #5f9cff;
+    --azul-lado: #0b4bc0;
     --ambar-corpo: #dfa244;
     --ambar-lado: #8a5512;
     --verde-corpo: #5fae85;
@@ -230,7 +233,7 @@
 @keyframes varredura { from { transform: translateY(24px); } to { transform: translateY(256px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .maresia .pulso, .aparelho .varredura {
+  .orbitas .pulso, .aparelho .varredura {
     display: none;
   }
   .aparelho .acesa {

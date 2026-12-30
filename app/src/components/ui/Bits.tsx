@@ -2,7 +2,7 @@ import { Ban, ChevronLeft, CircleAlert, CircleCheck, Hourglass, PackageCheck, Pa
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { PurchaseStatus, SaleStatus, WarrantyStatus } from '@/api/types'
-import { Maresia } from '@/components/art/Maresia'
+import { Orbitas } from '@/components/art/Orbitas'
 import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverDescription, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 import { purchaseLabel, saleStatusLabel, warrantyLabel } from '@/domain/labels'
 import { formatDayLabel, formatDateTime, type LocalDate } from '@/domain/time'
@@ -85,7 +85,7 @@ export function PageTitle({ children, className, name }: { children: ReactNode; 
   }, [pathname])
   return (
     <>
-      <title>{`${name} · Orla Mobile`}</title>
+      <title>{`${name} · Planeta Imports`}</title>
       <h1 ref={heading} tabIndex={-1} className={cx('wrap-anywhere', className ?? 'text-[32px] leading-[1.1] font-bold')}>{children}</h1>
     </>
   )
@@ -95,7 +95,7 @@ export function PageTitle({ children, className, name }: { children: ReactNode; 
 export function Stage({ children, className, quiet }: { children: ReactNode; className?: string; /** Sem os pulsos de luz, para telas de leitura e preenchimento. */ quiet?: boolean }) {
   return (
     <div className="palco escuro nao-imprime" data-theme="dark" data-quieto={quiet || undefined}>
-      <Maresia />
+      <Orbitas />
       <div className={cx('mx-auto w-full max-w-[1400px] px-4 pt-[calc(var(--topo)+env(safe-area-inset-top))] md:px-6 xl:px-8', className)}>{children}</div>
     </div>
   )
@@ -110,7 +110,7 @@ export function Page({ title, lead, actions, art, back, children }: { title: str
           <header className="min-w-0 flex-1">
             {back}
             <PageTitle name={title} className="text-[34px] leading-[1.05] font-bold lg:text-[46px]"><BlurText key={title}>{title}</BlurText></PageTitle>
-            {lead && <div className="mt-2 max-w-xl text-[#c9d5ec]">{lead}</div>}
+            {lead && <div className="mt-2 max-w-xl text-[#c8d3e6]">{lead}</div>}
             {actions && <div className="mt-4 flex flex-wrap items-center gap-3">{actions}</div>}
           </header>
           {art && <div aria-hidden className="w-[250px] shrink-0 self-center xl:mr-10 max-md:hidden">{art}</div>}
@@ -123,7 +123,7 @@ export function Page({ title, lead, actions, art, back, children }: { title: str
 
 /** Volta para a lista de onde a tela saiu. */
 export const Back = ({ to, children }: { to: string; children: ReactNode }) => (
-  <Link to={to} className="-ml-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-[#c9d5ec] hover:text-white"><ChevronLeft aria-hidden className="size-[18px]" />{children}</Link>
+  <Link to={to} className="-ml-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-[#c8d3e6] hover:text-white"><ChevronLeft aria-hidden className="size-[18px]" />{children}</Link>
 )
 
 export interface Step { label: string; icon: LucideIcon }

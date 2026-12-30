@@ -41,16 +41,16 @@ function Sheet({ customer }: { customer: Customer }) {
           <div className="min-w-0">
             <Back to="/app/clientes">Clientes</Back>
             <PageTitle name={customer.name} className="text-[32px] leading-[1.06] font-bold wrap-anywhere lg:text-[44px]"><BlurText key={customer.name}>{customer.name}</BlurText></PageTitle>
-            <p className="nums mt-1.5 text-[#c9d5ec]">{erased ? 'Os dados pessoais foram apagados.' : `${phoneEnd(customer)}, ${purchases(customer.salesCount).toLocaleLowerCase('pt-BR')}`}</p>
+            <p className="nums mt-1.5 text-[#c8d3e6]">{erased ? 'Os dados pessoais foram apagados.' : `${phoneEnd(customer)}, ${purchases(customer.salesCount).toLocaleLowerCase('pt-BR')}`}</p>
             {!erased && <div className="mt-5 flex flex-wrap items-center gap-3">
               <ButtonLink tone="ouro" size="lg" icon={<Plus aria-hidden />} to={`/app/vendas/nova?cliente=${customer.id}`}>Vender</ButtonLink>
               <Button tone="noite" size="lg" icon={<Pencil aria-hidden />} onClick={() => setDialog('editar')}>Editar</Button>
             </div>}
           </div>
           <GlassCard tint={0.5} className="rounded-[30px] p-5 text-fundo">
-            <p className="text-[#c9d5ec]">Saldo</p>
+            <p className="text-[#c8d3e6]">Saldo</p>
             <p className="nums font-titulo text-[38px] leading-tight font-bold">{pointsText(customer.points)}</p>
-            <p className="mt-1 text-[14px] text-[#c9d5ec]">1 ponto a cada R$ 10,00 pagos.</p>
+            <p className="mt-1 text-[14px] text-[#c8d3e6]">1 ponto a cada R$ 10,00 pagos.</p>
           </GlassCard>
         </div>
       </Stage>

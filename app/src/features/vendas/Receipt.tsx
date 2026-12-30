@@ -4,7 +4,7 @@ import { ApiError } from '@/api/client'
 import { usePersonName, useRefunds, useSale } from '@/api/queries'
 import { useUser } from '@/app/data-context'
 import { Loading, Missing } from '@/app/Fallbacks'
-import { Mark } from '@/components/art/Mark'
+import { BrandName, Mark } from '@/components/art/Mark'
 import { Back, PageTitle, Row, Stage, Stamp } from '@/components/ui/Bits'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { channelLabel, methodLabel, shortNumber } from '@/domain/labels'
@@ -37,7 +37,7 @@ export function Receipt() {
       <div className="relative z-10 mx-auto -mt-16 w-full max-w-[760px] px-4 pb-16 md:px-6 print:mt-0 print:max-w-none print:p-0">
         <article className="rounded-painel bg-superficie px-6 py-7 shadow-flutua print:shadow-none sm:px-9 print:border-0 print:bg-transparent print:p-0">
           <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 pb-5">
-            <p className="flex items-center gap-2 font-bold"><Mark className="size-6" />Orla Mobile</p>
+            <p className="flex items-center gap-2 font-bold"><Mark className="h-6 w-[37px]" /><span><BrandName /></span></p>
             <div className="text-right"><PageTitle name={`Comprovante ${number}`} className="nums text-2xl font-bold whitespace-nowrap">{number}</PageTitle><p className="text-[13px] text-tinta-2">Comprovante de venda</p></div>
           </header>
           {sale.status === 'REFUNDED' && <p className="mb-3 font-bold">Venda devolvida.</p>}

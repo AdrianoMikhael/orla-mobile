@@ -8,9 +8,9 @@ export type Tone = 'tinta' | 'ouro' | 'papel' | 'perigo' | 'noite'
 const tones: Record<Tone, string> = {
   tinta: 'bg-tinta text-fundo',
   ouro: 'bg-azul-luz text-tinta',
-  papel: 'bg-[#e4ebf6] text-tinta',
+  papel: 'bg-[#e3e9f3] text-tinta',
   perigo: 'bg-perigo-claro text-perigo',
-  noite: 'bg-[#2b4478] text-fundo',
+  noite: 'bg-[#173a8c] text-fundo',
 }
 const plainText = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-[15px] font-semibold text-azul-texto transition-[background-color,scale] duration-[140ms] hover:bg-azul-claro active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-[18px] [&_svg]:shrink-0'
 

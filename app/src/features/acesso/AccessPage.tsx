@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { Maresia } from '@/components/art/Maresia'
-import { Mark } from '@/components/art/Mark'
+import { Orbitas } from '@/components/art/Orbitas'
 import { Product } from '@/components/art/Product'
 import { PageTitle } from '@/components/ui/Bits'
 import { BlurText } from '@/components/ui/BlurText'
@@ -10,8 +9,8 @@ export function AccessPage({ title, lead, children }: { title: string; lead?: Re
   return (
     <main id="conteudo" className="grid min-h-dvh md:grid-cols-[minmax(0,1.1fr)_minmax(400px,1fr)]">
       <div data-theme="dark" className="palco escuro flex flex-col justify-between gap-6 rounded-t-none! px-5 pt-[calc(20px+env(safe-area-inset-top))] pb-8 md:rounded-none! md:p-10 xl:p-14">
-        <Maresia />
-        <p className="flex items-center gap-2.5 font-titulo text-[20px] font-bold"><Mark light className="size-8" />Orla Mobile</p>
+        <Orbitas />
+        <img src="/planeta-imports.webp" alt="Planeta Imports" width={1020} height={307} className="-ml-3 h-auto w-[230px] md:w-[330px]" />
         <Product kind="celular" state="alvo" open className="mx-auto w-full max-w-[520px] max-md:hidden" />
         <p className="max-w-[24ch] font-titulo text-[26px] leading-[1.1] font-bold md:text-[38px]"><BlurText>Vendas, estoque e caixa da loja</BlurText></p>
       </div>

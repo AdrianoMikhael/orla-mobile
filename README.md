@@ -1,10 +1,14 @@
-# Orla Mobile
+![Planeta Imports](app/public/planeta-imports.webp)
 
-Sistema de gestão para lojas de celulares, relógios, perfumes e acessórios: estoque por IMEI, vendas de balcão, compras, garantias, clientes e caixa.
+# Planeta Imports
+
+Sistema de gestão da Planeta Imports, loja de celulares, relógios, perfumes e acessórios: estoque por IMEI, vendas de balcão, compras, garantias, clientes e caixa.
 
 **Status:** em desenvolvimento. A versão atual está publicada em [orla-mobile.vercel.app](https://orla-mobile.vercel.app/entrar), com acesso restrito ao proprietário. Alguns ajustes ainda serão feitos.
 
 ![Tela Loja, com o que pede ação agora](docs/imagens/loja.jpg)
+
+![Calendário de vendas do mês](docs/imagens/calendario.jpg)
 
 | Estoque | Vendas |
 | --- | --- |
@@ -18,6 +22,7 @@ As imagens usam dados fictícios.
 
 - **Estoque:** produtos com IMEI saem unidade por unidade. O identificador é criptografado.
 - **Vendas:** a venda e a baixa no estoque acontecem na mesma transação. Repetir o envio após uma falha não grava duas vezes.
+- **Calendário:** mostra, dia por dia, o que a loja vendeu e o que entrou e saiu do estoque.
 - **Compras:** acompanha pedidos a fornecedores, recebimentos parciais e atrasos.
 - **Pós-venda:** controla cada etapa da garantia.
 - **Caixa:** abre e fecha turnos, compara o valor esperado com o contado e registra ocorrências.

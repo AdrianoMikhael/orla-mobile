@@ -1245,8 +1245,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const s = engine.resolveColor(surfaceColorOf(host.parentElement))
     surface = [s[0], s[1], s[2]]
     let light = 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2] > 0.5
-    // (Finanças do Jão: Orla: o botão escuro no azul do palco, não em preto puro.)
-    tint = light ? [1, 1, 1] : [0.13, 0.21, 0.41]
+    // (Ajuste da loja: o botão escuro no azul do palco, não em preto puro.)
+    tint = light ? [1, 1, 1] : [0.06, 0.16, 0.4]
     cover = TINT
     cardCover = light ? CARD.tint : CARD.darkTint
     cardTint = light ? [1, 1, 1] : CARD.dark

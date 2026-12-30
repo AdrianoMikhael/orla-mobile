@@ -50,7 +50,7 @@ function Sheet({ warranty }: { warranty: Warranty }) {
           <div className="min-w-0">
             <Back to={warranty.closedAt ? '/app/pos-venda?ver=encerradas' : '/app/pos-venda'}>Pós-venda</Back>
             <PageTitle name={`Garantia, ${name}`} className="text-[32px] leading-[1.06] font-bold wrap-anywhere lg:text-[44px]"><BlurText key={name}>{name}</BlurText></PageTitle>
-            <p className="mt-1.5 line-clamp-2 text-[#c9d5ec] wrap-anywhere">{warranty.reason}</p>
+            <p className="mt-1.5 line-clamp-2 text-[#c8d3e6] wrap-anywhere">{warranty.reason}</p>
             <WarrantyTrail large status={warranty.status} className="mt-6 max-w-[620px]" />
             <StepPanel warranty={warranty} phone={phone} onClosing={setClosing} />
           </div>
@@ -138,7 +138,7 @@ function StepPanel({ warranty, phone, onClosing }: { warranty: Warranty; phone: 
     <section aria-label="Próxima ação" className="mt-6 max-w-[620px]">
       <GlassCard tint={0.5} className="rounded-[30px] p-5 text-fundo">
         <p className="text-[21px] leading-tight font-semibold">{title}</p>
-        <p className="mt-1 text-[#c9d5ec]">{manager || warranty.closedAt ? detail : 'Quem avança a garantia é o gerente ou o proprietário.'}</p>
+        <p className="mt-1 text-[#c8d3e6]">{manager || warranty.closedAt ? detail : 'Quem avança a garantia é o gerente ou o proprietário.'}</p>
         {!phone && action && <div className="mt-4">{action}</div>}
       </GlassCard>
       {error && <div className="mt-4"><FormError error={error} /></div>}

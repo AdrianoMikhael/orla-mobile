@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cx } from '@/components/ui/cx'
 import type { GoodKind, GoodState } from '@/domain/goods'
-import { Arcs, at, Block, floor, matrix, on, path, round, rounded, type P } from './iso'
+import { Planet, at, Block, floor, matrix, on, path, round, rounded, type P } from './iso'
 import { scenes } from './scenes'
 
 /** O item deitado: planos finos ficam mais legíveis no chão do que em pé. */
@@ -15,7 +15,7 @@ const flat = {
       <path d={path(rounded(5, 5, 186, 86, 14))} className="risco" />
       <rect x={13} y={35} width={9} height={26} rx={4.5} className="miolo" />
       <path d="M52 82 92 14M72 82l40-68" className="risco" />
-      <g transform="translate(100 48) rotate(-90) translate(-24 16)"><Arcs x={0} y={0} size={48} /></g>
+      <g transform="translate(100 48) rotate(-90) translate(-24 16)"><Planet x={0} y={0} size={48} /></g>
       <path d="M185 34v28" className="traco grosso" />
     </Block>
   ),
@@ -26,7 +26,7 @@ const flat = {
         <path d={path(rounded(14, 14, 50, 46, 14))} className="poco" />
         {[[28, 27], [28, 47], [48, 37]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={6} className="miolo" />)}
         <circle cx={118} cy={49} r={30} className="risco" /><circle cx={118} cy={49} r={23} className="risco" />
-        <g transform="translate(118 49) rotate(-90) translate(-13 -13)"><Arcs x={0} y={-1} size={26} /></g>
+        <g transform="translate(118 49) rotate(-90) translate(-13 -13)"><Planet x={0} y={-1} size={26} /></g>
       </Block>
       <path d="M70 0h22M104 0h36" transform={matrix({ a: [0.92, 0.27], b: [0, 1], o: at(O, 0, 98, 9) })} className="traco grosso" />
     </>

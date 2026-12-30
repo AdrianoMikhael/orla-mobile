@@ -3,7 +3,7 @@
 ## Copiado para o projeto
 
 **Liquid Glass**, em `src/components/liquid-glass`. MIT, © 2026 Bilal Abdullah Gürşen.
-Origem: [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass), commit `eb79ea775ff7f099145a2731c4468dc756337fbf`. Os arquivos partem desse commit, com ajustes de desempenho no iPhone e de cor feitos no projeto Finanças do Jão e aqui. Licença em `src/components/liquid-glass/LICENSE`. Na montagem, `vite-glass-shaders.ts` acrescenta uma exportação ao módulo gerado; o arquivo original não muda.
+Origem: [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass), commit `eb79ea775ff7f099145a2731c4468dc756337fbf`. Os arquivos partem desse commit, com ajustes de desempenho no iPhone e de cor feitos no projeto Finanças do Jão e aqui. As mudanças de desempenho deste projeto estão em [OTIMIZACAO-VIDRO.md](OTIMIZACAO-VIDRO.md). Licença em `src/components/liquid-glass/LICENSE`. Na montagem, `vite-glass-shaders.ts` acrescenta uma exportação ao módulo gerado; o arquivo original não muda.
 
 **Blur Reveal**, da [Spell UI](https://spell.sh/docs/blur-reveal), MIT. Adaptado para CSS em `src/components/ui/BlurText.tsx`.
 

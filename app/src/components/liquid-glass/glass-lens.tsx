@@ -289,6 +289,33 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         if (!active && el) selectedColor = getComputedStyle(el).color
       }, 400)
     }
+    /*
+     * (Ajuste da loja, OTIMIZACAO-VIDRO.md 3.) The options are painted for the lens on every frame
+     * it travels, each label's styles and boxes read again. They change only while their own colours
+     * are in transition, or when the page or the pointer changes one: in between, the picture the
+     * lens has is the one it would paint.
+     */
+    let stale = true
+    let animated = false
+    let pictured = ''
+    const pictureKey = (padTop: number) => `${padTop}|${root.offsetWidth}|${root.offsetHeight}|${selectedColor}|${track.join()}`
+    const touched = () => {
+      stale = true
+    }
+    const noted = (records: MutationRecord[]) => {
+      if (records.some((r) => r.target !== canvas)) stale = true
+    }
+    const changes = new MutationObserver(noted)
+    const settled = (padTop: number) => {
+      noted(changes.takeRecords())
+      const running = document.fonts.status === 'loading' || root.getAnimations({ subtree: true }).some((a) => a.playState !== 'finished')
+      // (One more picture once they have ended: the last one was taken on the way.)
+      if (running || animated) stale = true
+      animated = running
+      return !stale && pictured === pictureKey(padTop)
+    }
+    const TOUCHES = ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'pointercancel', 'focusin', 'focusout', 'scroll'] as const
+
     let wasTraveling = false
     const start = () => {
       if (active || !target) return
@@ -343,7 +370,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         if (!moving && !pressed && !apart && !engine.lit(view)) stop()
         return moving
       },
-      lens: () => {
+      lens: (refresh) => {
+        if (refresh) stale = true
         if (!active || !target) return null
         // Glass that appears apart from the selection grows out of the press, whole and already
         // clear: the open lens, scaled about its centre.
@@ -391,7 +419,10 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
           surface,
           edgeClear: 0,
           refraction: {
+            unchanged: () => settled(padTop),
             paint: (back, front) => {
+              stale = false
+              pictured = pictureKey(padTop)
               back.translate(padX, padTop)
               front.translate(padX, padTop)
               paintOptions(back, front, root, selectedColor, through, () => {
@@ -616,6 +647,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       view.visible = entry.isIntersecting
     })
     io.observe(root)
+    changes.observe(root, { subtree: true, childList: true, characterData: true, attributes: true })
+    for (const name of TOUCHES) root.addEventListener(name, touched, { passive: true, capture: true })
     const ro = new ResizeObserver(() => {
       syncOrientation()
       if (!active) sync(false)
@@ -629,6 +662,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       io.disconnect()
       ro.disconnect()
       mo.disconnect()
+      changes.disconnect()
+      for (const name of TOUCHES) root.removeEventListener(name, touched, { capture: true })
       root.removeEventListener('pointerdown', onDown)
       root.removeEventListener('keydown', onKey, { capture: true })
       root.removeEventListener('dragstart', onDragStart)
