@@ -1,4 +1,4 @@
-# Orla na Vercel
+# Planeta Imports na Vercel
 
 Telas e servidor sobem no mesmo endereço. O banco é um PostgreSQL do Neon, ligado ao projeto pela Vercel, em São Paulo.
 

@@ -1,4 +1,4 @@
-# Privacidade e retenção da Orla
+# Privacidade e retenção da Planeta Imports
 
 ## Inventário e acesso
 

@@ -31,6 +31,6 @@ test('senha e referência seguem o servidor', () => {
   expect(referenceProblem('com espaço')).not.toBeNull()
 })
 test('números curtos e endereços', () => {
-  expect(shortNumber('ORL-0123456789ABCDEF0123456789ABCDEF')).toBe('ORL-ABCDEF')
+  expect(shortNumber('PLA-0123456789ABCDEF0123456789ABCDEF')).toBe('PLA-ABCDEF')
   expect(slugOf('Película 3D: iPhone 15 ')).toBe('pelicula-3d-iphone-15')
 })

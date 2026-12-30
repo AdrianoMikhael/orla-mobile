@@ -1,4 +1,4 @@
-# Contrato do frontend com a API Orla
+# Contrato do frontend com a API da Planeta Imports
 
 Use `http://localhost:3333` em desenvolvimento. Todas as rotas de negócio abaixo começam com `/api/v1`. Para importar operações no Postman, use a [especificação OpenAPI](openapi.json). O [guia de operação interna](OPERACAO-INTERNA.md) descreve os fluxos de balcão e financeiro. As rotas de pedidos online, chat e webhooks descritas aqui respondem 404 enquanto `ONLINE_STORE_ENABLED` for `false`.
 

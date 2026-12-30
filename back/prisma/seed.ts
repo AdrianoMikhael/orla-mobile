@@ -27,7 +27,7 @@ async function main() {
     select: { role: true },
     create: {
       email: adminEmail.toLowerCase(),
-      name: "Administrador Orla",
+      name: "Administrador Planeta Imports",
       passwordHash,
       role: UserRole.ADMIN,
       status: UserStatus.ACTIVE,

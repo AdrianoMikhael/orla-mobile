@@ -19,7 +19,7 @@ try {
     throw new AppError(400, "OWNER_CONFIGURATION", "Defina ORLA_OWNER_EMAIL, ORLA_OWNER_NAME e ORLA_OWNER_PASSWORD_FILE.");
   }
   const secret = password.safeParse((await readFile(owner.data.passwordFile, "utf8")).replace(/\r?\n$/, ""));
-  if (!secret.success) throw new AppError(400, "INVALID_OWNER_PASSWORD", "Use uma senha que atenda a politica da Orla.");
+  if (!secret.success) throw new AppError(400, "INVALID_OWNER_PASSWORD", "Use uma senha que atenda a politica da Planeta Imports.");
   if (await prisma.user.findUnique({ where: { email: owner.data.email }, select: { id: true } })) {
     throw new AppError(409, "EMAIL_IN_USE", "Este e-mail ja pertence a uma conta.");
   }

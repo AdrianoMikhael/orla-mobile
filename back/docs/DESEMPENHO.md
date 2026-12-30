@@ -1,4 +1,4 @@
-# Desempenho da API Orla
+# Desempenho da API da Planeta Imports
 
 A listagem interna `GET /api/v1/catalog/products` compartilha consultas idênticas por até dois segundos por instância da API, depois de validar a sessão. Busca, categoria, página e limite formam a chave do cache. Cada instância guarda até 64 respostas de até 128 KiB e descarta falhas. A configuração `CATALOG_CACHE_TTL_SECONDS` aceita valores de 0 a 10. O valor 0 desativa o cache.
 

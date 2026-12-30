@@ -49,4 +49,4 @@ Em outro servidor, defina `VITE_API_URL` antes do build e inclua o endereço do 
 
 Produto em [PRODUCT.md](PRODUCT.md), visual em [DESIGN.md](DESIGN.md), ajustes no vidro em [OTIMIZACAO-VIDRO.md](OTIMIZACAO-VIDRO.md).
 
-O projeto nasceu como Orla Mobile. O nome antigo segue em chaves internas, no prefixo `ORL-` das vendas e nos e-mails do servidor.
+O projeto nasceu como Orla Mobile. O nome antigo segue só em chaves internas. Vendas novas começam com `PLA-`; a busca ainda aceita `ORL-`.

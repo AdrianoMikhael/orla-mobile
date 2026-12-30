@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Orla Backend",
+    "title": "Planeta Imports Backend",
     "version": "1.0.0",
-    "description": "API interna da Orla para frontend, Postman e integrações. Consulte docs/OPERACAO-INTERNA.md e docs/FRONTEND.md."
+    "description": "API interna da Planeta Imports para frontend, Postman e integrações. Consulte docs/OPERACAO-INTERNA.md e docs/FRONTEND.md."
   },
   "servers": [
     {

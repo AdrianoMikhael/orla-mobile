@@ -1,4 +1,4 @@
-# Monitoramento da Orla
+# Monitoramento da Planeta Imports
 
 `compose.monitoring.yml` complementa a infraestrutura da etapa 9. Ele mantém a observabilidade em rede interna, sem rotas públicas pelo Caddy. Em cada ambiente, Grafana, Prometheus e Alertmanager são acessíveis em loopback no host. Para acesso remoto, use um túnel SSH. O Loki e o receptor simulado ficam na rede interna.
 

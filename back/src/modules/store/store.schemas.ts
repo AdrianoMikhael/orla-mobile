@@ -52,7 +52,7 @@ export const counterSaleSchema = z.object({ body: z.object({
 
 export const saleSearchSchema = z.object({ query: z.object({
   ...dateFields, limit, after: saleCursor.optional(), channel, method,
-  number: z.string().trim().toUpperCase().regex(/^ORL-[A-F0-9]{32}$/).optional(),
+  number: z.string().trim().toUpperCase().regex(/^(?:PLA|ORL)-[A-F0-9]{32}$/).optional(),
   sku: sku.optional(), sellerId: id.optional(), customerId: id.optional(),
   status: z.enum(OrderStatus).optional(), paymentStatus: z.enum(PaymentStatus).optional(),
 }).strict().refine(validPeriod, { message: periodError, path: ["to"] }) });
@@ -78,7 +78,7 @@ export const financeSchema = z.object({ query: z.object({
 export const movementsSchema = z.object({ query: z.object({
   from: date, to: date, currency, channel, method, limit, after: saleCursor.optional(),
   kind: z.enum(["RECEIPT", "REFUND"]).default("RECEIPT"),
-  number: z.string().trim().toUpperCase().regex(/^ORL-[A-F0-9]{32}$/).optional(),
+  number: z.string().trim().toUpperCase().regex(/^(?:PLA|ORL)-[A-F0-9]{32}$/).optional(),
 }).strict().refine(validPeriod, { message: periodError, path: ["to"] }) });
 
 export const teamSchema = z.object({ query: z.object({

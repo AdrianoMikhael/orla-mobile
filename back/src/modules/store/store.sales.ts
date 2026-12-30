@@ -128,7 +128,7 @@ export async function recordCounterSale(input: CounterSale, key: string, actor: 
     const id = randomUUID();
     const order = await tx.order.create({
       data: {
-        id, number: `ORL-${id.replaceAll("-", "").toUpperCase()}`, userId: actor.userId, customerId: input.customerId,
+        id, number: `PLA-${id.replaceAll("-", "").toUpperCase()}`, userId: actor.userId, customerId: input.customerId,
         channel: "COUNTER", status: "DELIVERED", ...totals, idempotencyKey, requestHash,
         items: { create: sold },
         payment: { create: {

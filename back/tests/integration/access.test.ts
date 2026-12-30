@@ -98,6 +98,6 @@ it("a recuperacao vai so para o e-mail do proprietario, com um codigo de uso uni
 
   await runIntegrationWorker();
   expect(mails()).toHaveLength(2);
-  expect(mails()[1]!.subject).toBe("Sua senha da Orla foi trocada");
+  expect(mails()[1]!.subject).toBe("Sua senha da Planeta Imports foi trocada");
   expect(JSON.stringify(mails()[1])).not.toContain(newPassword);
 });

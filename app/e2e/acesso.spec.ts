@@ -46,7 +46,7 @@ test('entrar só com e-mail e senha, e recuperar a senha com o código do e-mail
   await expect(page.getByText(/Código incorreto, vencido ou já usado/)).toBeVisible()
   await create(page, code, changed)
   await expect(page.getByText('Senha criada. Entre com ela.')).toBeVisible({ timeout: 15_000 })
-  expect(await nextMail(email, known + 1)).toContain('Sua senha da Orla foi trocada')
+  expect(await nextMail(email, known + 1)).toContain('Sua senha da Planeta Imports foi trocada')
 
   // Quem estava dentro sai, e a senha antiga não vale mais.
   await go(inside, '/app/vendas')

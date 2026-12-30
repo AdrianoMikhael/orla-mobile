@@ -1,4 +1,4 @@
-# Orla Backend
+# Planeta Imports Backend
 
 Backend inicial para comercio, compras, estoque, chat, entrega terceirizada e administracao. Usa Node.js 22, TypeScript, Express 5, PostgreSQL e Prisma.
 

@@ -1,4 +1,4 @@
-# Integrações do Orla
+# Integrações da Planeta Imports
 
 Pagamento pela internet, entrega e chat estão desligados (`ONLINE_STORE_ENABLED=false`). O e-mail continua ativo. O serviço fiscal tem [documento próprio](NOTA-FISCAL.md).
 

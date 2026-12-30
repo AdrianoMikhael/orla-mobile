@@ -49,7 +49,7 @@ async function sendPasswordNotice(job: IntegrationJob) {
   const user = await prisma.user.findUnique({ where: { id: job.referenceId }, select: { email: true, status: true, deletedAt: true, role: true } });
   if (!user || user.deletedAt || user.status !== "ACTIVE" || !canSignIn(user.role)) return false;
   await withDeadline((signal) => emailGateway.send({
-    to: user.email, messageId: job.id, signal, subject: "Sua senha da Orla foi trocada",
+    to: user.email, messageId: job.id, signal, subject: "Sua senha da Planeta Imports foi trocada",
     text: `A senha da sua conta foi trocada e todos os aparelhos sairam do sistema. Se nao foi voce, crie outra senha agora: ${env.frontendUrls[0]}/esqueci`,
   }), env.INTEGRATION_TIMEOUT_MS);
   return true;
@@ -57,9 +57,9 @@ async function sendPasswordNotice(job: IntegrationJob) {
 
 function accessCodeMail(purpose: ChallengePurpose, code: string) {
   const mails = {
-    SIGNUP: ["Codigo para criar sua conta na Orla", "Se voce nao pediu uma conta, ignore esta mensagem."],
-    RESET: ["Codigo para criar uma nova senha na Orla", "Se voce nao pediu, ignore esta mensagem: sua senha continua a mesma."],
-    LOGIN: ["Codigo para entrar na Orla", `Se nao foi voce, alguem sabe a sua senha. Troque agora: ${env.frontendUrls[0]}/esqueci`],
+    SIGNUP: ["Codigo para criar sua conta na Planeta Imports", "Se voce nao pediu uma conta, ignore esta mensagem."],
+    RESET: ["Codigo para criar uma nova senha na Planeta Imports", "Se voce nao pediu, ignore esta mensagem: sua senha continua a mesma."],
+    LOGIN: ["Codigo para entrar na Planeta Imports", `Se nao foi voce, alguem sabe a sua senha. Troque agora: ${env.frontendUrls[0]}/esqueci`],
   } as const;
   const [subject, warning] = mails[purpose];
   return { subject, text: `Seu codigo: ${code}\n\nEle vale por 10 minutos e serve uma unica vez. Nao passe para ninguem.\n\n${warning}` };
@@ -97,11 +97,11 @@ async function sendAuthEmail(job: IntegrationJob, payload: unknown) {
 
   const messages = {
     "staff-invitation": {
-      subject: "Convite para a equipe Orla",
-      text: `Use este codigo para definir sua senha no aplicativo interno da Orla. O convite expira em 24 horas. Codigo: ${token}`,
+      subject: "Convite para a equipe da Planeta Imports",
+      text: `Use este codigo para definir sua senha no aplicativo interno da Planeta Imports. O convite expira em 24 horas. Codigo: ${token}`,
     },
     "verify-email": {
-      subject: "Confirme seu e-mail na Orla",
+      subject: "Confirme seu e-mail na Planeta Imports",
       text: `Use este token no endpoint /api/v1/auth/verify-email: ${token}`,
     },
   };

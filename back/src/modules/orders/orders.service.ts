@@ -83,7 +83,7 @@ export async function createOrder(input: CreateOrderInput) {
     const totals = orderTotals(items, quote.quoteCents);
     const order = await tx.order.create({
       data: {
-        id, number: `ORL-${id.replaceAll("-", "").toUpperCase()}`, userId: input.userId,
+        id, number: `PLA-${id.replaceAll("-", "").toUpperCase()}`, userId: input.userId,
         ...totals, addressCiphertext: savePrivateJson(`order-address:${id}`, input.address), idempotencyKey,
         requestHash, expiresAt: new Date(Date.now() + env.ORDER_PAYMENT_TTL_MINUTES * 60_000),
         items: { create: items },

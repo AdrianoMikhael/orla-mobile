@@ -71,7 +71,7 @@ const schema = z.object({
   GMAIL_CLIENT_SECRET: z.string().optional().default(""),
   GMAIL_REFRESH_TOKEN: z.string().optional().default(""),
   BREVO_API_KEY: z.string().default(""),
-  EMAIL_FROM_NAME: z.string().trim().min(1).max(70).regex(/^[^\r\n<>"]+$/).default("Orla"),
+  EMAIL_FROM_NAME: z.string().trim().min(1).max(70).regex(/^[^\r\n<>"]+$/).default("Planeta Imports"),
   // Codigo por e-mail tambem a cada entrada. Desligada, ele so aparece no cadastro e na recuperacao da senha.
   LOGIN_CODE_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   // Pedido na tela de criar conta. Vazio, o cadastro fica fechado.
