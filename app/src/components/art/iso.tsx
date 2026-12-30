@@ -94,5 +94,5 @@ export function Block({ shape, plane, by, face = 'corpo', side = 'lado', childre
 export const Layer = ({ shift: [x, y], children }: { shift: P; children: ReactNode }) => <g className="camada" style={{ '--dx': `${x}px`, '--dy': `${y}px` } as CSSProperties}>{children}</g>
 /** Linhas de montagem: ligam os cantos de uma camada aos da vizinha e crescem junto com a abertura. */
 export const Guides = ({ from, to }: { from: readonly P[]; to: P }) => <>{from.map(([x, y]) => <g key={`${x}-${y}`} transform={`translate(${n(x)} ${n(y)})`}><path d={`M0 0L${to[0]} ${to[1]}`} className="guia" /></g>)}</>
-/** Os dois arcos da Orla, no plano em que estiverem. */
-export const Arcs = ({ x, y, size }: { x: number; y: number; size: number }) => <path d="M3 12C8 5 20 5 26 12M3 20C8 13 20 13 26 20" transform={`translate(${x} ${y}) scale(${n(size / 29)})`} className="arcos" />
+/** O planeta e o anel da marca, no plano em que estiverem. */
+export const Planet = ({ x, y, size }: { x: number; y: number; size: number }) => <path d="M6.8 13A8 8 0 0 1 21.6 10.8M9.4 20.7A8 8 0 0 0 22.1 16.8M21.8 8.7A13 4.4 -18 1 1 5.2 14.1" transform={`translate(${x} ${y}) scale(${n(size / 29)})`} className="arcos" />

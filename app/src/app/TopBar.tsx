@@ -2,7 +2,7 @@ import { KeyRound, LogOut, Plus, Search, Settings2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useInventory } from '@/api/queries'
-import { Mark } from '@/components/art/Mark'
+import { BrandName, Mark } from '@/components/art/Mark'
 import { GlassLens } from '@/components/liquid-glass/glass-lens'
 import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverDescription, GlassPopoverTitle, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -39,7 +39,7 @@ export function TopBar() {
       <header data-theme="dark" className="escuro nao-imprime pointer-events-none sticky top-0 z-30 -mb-[calc(var(--topo)+env(safe-area-inset-top))] h-[calc(var(--topo)+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] text-fundo [&>*>*]:pointer-events-auto">
         <div className="mx-auto flex h-full max-w-[1400px] items-center gap-3 px-4 md:gap-2 min-[860px]:px-6 md:max-[859px]:gap-1.5 xl:gap-3 xl:px-8">
           <Link to="/app/loja" className="capsula flex h-12 items-center gap-2.5 rounded-full pr-5 pl-3.5 font-titulo text-[17px] font-bold whitespace-nowrap md:max-[1099px]:pr-3.5">
-            <Mark light className="size-7" /><span className="md:max-[1099px]:sr-only">Orla Mobile</span>
+            <Mark light className="h-7 w-[43px]" /><span className="md:max-[1099px]:sr-only"><BrandName light /></span>
           </Link>
           {!phone && <Tabs className="mx-auto" />}
           <div className="flex items-center gap-3 max-md:ml-auto md:max-xl:gap-2">
@@ -80,9 +80,9 @@ function Tabs({ stacked, className }: { stacked?: boolean; className?: string })
           return (
             <Link
               key={to} to={to} role="tab" aria-describedby={to === '/app/estoque' && alerts > 0 ? 'estoque-baixo' : undefined} aria-selected={on} aria-current={on ? 'page' : undefined} draggable={false}
-              className={cx('relative flex items-center justify-center rounded-full font-semibold whitespace-nowrap outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2', stacked ? 'min-w-0 flex-1 flex-col gap-0.5 text-[11px]' : 'gap-2 px-4 text-[15px] max-xl:px-3 max-lg:px-2.5 max-[859px]:px-1.5', on ? 'text-white' : 'text-[#bccae6] hover:text-white')}
+              className={cx('relative flex items-center justify-center rounded-full font-semibold whitespace-nowrap outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2', stacked ? 'min-w-0 flex-1 flex-col gap-0.5 text-[11px]' : 'gap-2 px-4 text-[15px] max-xl:px-3 max-lg:px-2.5 max-[859px]:px-1.5', on ? 'text-white' : 'text-[#bcc8dc] hover:text-white')}
             >
-              {on && <span data-glass-highlight="" aria-hidden className="absolute inset-0 rounded-full bg-[#3559a8] [[data-glass-moving]_&]:opacity-0" />}
+              {on && <span data-glass-highlight="" aria-hidden className="absolute inset-0 rounded-full bg-[#0b55dc] [[data-glass-moving]_&]:opacity-0" />}
               <Icon aria-hidden className={cx('relative z-20', stacked ? 'size-[21px]' : 'size-[18px] md:max-lg:hidden')} strokeWidth={2.1} />
               <span className="relative z-20">{label}</span>
               {to === '/app/estoque' && alerts > 0 && <span aria-hidden className={cx('nums relative z-20 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-azul-luz px-1 text-[11px] leading-none font-bold text-tinta', stacked && 'absolute! top-0.5 left-[calc(50%+7px)]')}>{alerts}</span>}
@@ -102,7 +102,7 @@ function Person() {
   return (
     <GlassPopover tempo="quick">
       {/* O vidro toma a cor do fundo opaco mais próximo: sem este, ele sai claro sobre o azul. */}
-      <span data-conta="" className="flex rounded-full bg-[#12203f]"><GlassPopoverTrigger aria-label={`Sua conta: ${user.name}, ${roleLabel[user.role]}`} className="max-w-[150px] px-4!"><span className="truncate">{firstName(user.name)}</span></GlassPopoverTrigger></span>
+      <span data-conta="" className="flex rounded-full bg-[#0d1730]"><GlassPopoverTrigger aria-label={`Sua conta: ${user.name}, ${roleLabel[user.role]}`} className="max-w-[150px] px-4!"><span className="truncate">{firstName(user.name)}</span></GlassPopoverTrigger></span>
       <GlassPopoverContent align="end" sideOffset={10} className="w-[280px] dark:text-white">
         <GlassPopoverTitle className="wrap-anywhere">{user.name}</GlassPopoverTitle>
         <GlassPopoverDescription className="wrap-anywhere">{roleLabel[user.role]}, {user.email}</GlassPopoverDescription>
@@ -133,7 +133,7 @@ function SearchLayer({ onClose }: { onClose: () => void }) {
     }
   }, [])
   return (
-    <div className="nao-imprime fixed inset-0 z-40 bg-[#060d1e]/40 px-4 pt-[calc(20px+env(safe-area-inset-top))] backdrop-blur-[4px]" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="nao-imprime fixed inset-0 z-40 bg-[#03050b]/40 px-4 pt-[calc(20px+env(safe-area-inset-top))] backdrop-blur-[4px]" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} data-busca className="mx-auto flex max-w-[520px] items-start gap-2.5 max-md:flex-col-reverse max-md:items-end">
         <Finder arrive className="w-full! min-w-0 md:w-auto! md:flex-1" onDone={onClose} />
         <Button size="lg" onClick={onClose}>Fechar</Button>

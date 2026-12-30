@@ -141,7 +141,7 @@ export function TextAreaField({ label, hint, error, optional, className, ...area
 }
 
 /** O kit pede uma cor pronta, não uma variável. */
-const BLUE = '#2455c7'
+const BLUE = '#0057f0'
 export function CheckField({ label, hint, error, name, checked, onValue, disabled }: { label: string; hint?: string; error?: string; name?: string; checked: boolean; onValue: (checked: boolean) => void; disabled?: boolean }) {
   return (
     <div data-campo={name}>
@@ -153,5 +153,5 @@ export function CheckField({ label, hint, error, name, checked, onValue, disable
 
 /** Liga e desliga na hora, sem gravar formulário. */
 export function SwitchField({ label, hint, checked, onValue, disabled, side = 'right', dark }: { /** Sobre o palco. */ dark?: boolean; label: string; hint?: string; checked: boolean; onValue: (checked: boolean) => void; disabled?: boolean; /** De que lado do controle fica o nome. `left` ocupa a linha inteira, para listas. */ side?: 'left' | 'right' }) {
-  return <div className={cx('marca', side === 'left' && 'marca-linha')}><Switch size="md" color={dark ? '#8fb2ff' : BLUE} theme={dark ? 'dark' : 'light'} labelSide={side} description={hint} {...{ label, checked, disabled }} onChange={onValue} /></div>
+  return <div className={cx('marca', side === 'left' && 'marca-linha')}><Switch size="md" color={dark ? '#6aaeff' : BLUE} theme={dark ? 'dark' : 'light'} labelSide={side} description={hint} {...{ label, checked, disabled }} onChange={onValue} /></div>
 }

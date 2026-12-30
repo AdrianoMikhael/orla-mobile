@@ -9,7 +9,7 @@ import { boot } from './runtime'
 export function NotFound() {
   return (
     <div className="mx-auto max-w-md px-6 pt-32 pb-20">
-      <title>Página não encontrada · Orla Mobile</title>
+      <title>Página não encontrada · Planeta Imports</title>
       <h1 className="text-2xl font-bold">Esta página não existe</h1>
       <p className="mt-2 text-tinta-2">O endereço pode ter mudado.</p>
       <ButtonLink to="/app/loja" className="mt-5">Ir para a loja</ButtonLink>

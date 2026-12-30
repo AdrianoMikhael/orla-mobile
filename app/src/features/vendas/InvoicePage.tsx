@@ -50,7 +50,7 @@ function Sheet({ invoice }: { invoice: Invoice }) {
         <article className="rounded-painel bg-superficie px-6 py-7 shadow-flutua print:shadow-none sm:px-9 print:border-0 print:bg-transparent print:p-0">
           <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pb-5">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 font-bold wrap-anywhere"><Mark className="size-6 shrink-0" />{issuer.tradeName ?? issuer.legalName}</p>
+              <p className="flex items-center gap-2 font-bold wrap-anywhere"><Mark className="h-6 w-[37px]" />{issuer.tradeName ?? issuer.legalName}</p>
               <address className="mt-1.5 text-[13px] leading-snug wrap-anywhere text-tinta-2 not-italic">
                 {issuer.tradeName && <>{issuer.legalName}<br /></>}
                 <span className="nums">CNPJ {formatCnpj(issuer.taxId)}</span>{issuer.stateRegistration && <>, IE {issuer.stateRegistration}</>}<br />

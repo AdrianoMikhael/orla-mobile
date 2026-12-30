@@ -152,16 +152,16 @@ function Lead({ row, onOpenShift }: CardProps) {
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[20px] leading-tight font-semibold sm:text-[22px]">{row.detail}</p>
-          <p className="mt-1.5 text-[15px] text-[#c9d5ec] wrap-anywhere"><Title row={row} className="text-white underline decoration-white/35 underline-offset-4 hover:decoration-white" /></p>
-          <p className="mt-0.5 line-clamp-2 text-[14px] text-[#c9d5ec]" title={row.full}>{row.note}</p>
+          <p className="mt-1.5 text-[15px] text-[#c8d3e6] wrap-anywhere"><Title row={row} className="text-white underline decoration-white/35 underline-offset-4 hover:decoration-white" /></p>
+          <p className="mt-0.5 line-clamp-2 text-[14px] text-[#c8d3e6]" title={row.full}>{row.note}</p>
         </div>
         {phone && <Product kind={row.good.kind} state={row.good.state} className="w-[112px] shrink-0" />}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Act row={row} tone="ouro" size="lg" onOpenShift={onOpenShift} />
         {idle && row.limit !== undefined && <IdlePopover idle={idle} order={row.kind === 'compra'} />}
-        {idle && row.limit === undefined && <p className="nums text-[14px] text-[#c9d5ec]">Aberto {ago(idleText(idle))}</p>}
-        {row.stock && <p className="nums text-[14px] text-[#c9d5ec]">{row.stock.free} livres, mínimo {row.stock.min}</p>}
+        {idle && row.limit === undefined && <p className="nums text-[14px] text-[#c8d3e6]">Aberto {ago(idleText(idle))}</p>}
+        {row.stock && <p className="nums text-[14px] text-[#c8d3e6]">{row.stock.free} livres, mínimo {row.stock.min}</p>}
       </div>
     </GlassCard>
   )
@@ -174,7 +174,7 @@ function Measure({ row }: { row: Pending }) {
   return (
     <div className="absolute top-3 left-3.5 z-10">
       <p className={cx('nums font-titulo text-[26px] leading-none font-bold', (idle?.over || row.stock?.free === 0) && 'text-[#ffb3aa]')}>{value}</p>
-      <p className="mt-0.5 text-[12px] text-[#c9d5ec]">{label}</p>
+      <p className="mt-0.5 text-[12px] text-[#c8d3e6]">{label}</p>
       {idle && row.limit !== undefined && <IdleRuler idle={idle} className="mt-2 w-[72px]!" />}
     </div>
   )

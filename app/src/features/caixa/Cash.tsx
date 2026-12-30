@@ -57,12 +57,12 @@ export function Cash() {
         <div className="grid items-center gap-x-6 pb-6 md:min-h-[290px] md:grid-cols-[minmax(0,1fr)_minmax(260px,400px)] lg:gap-x-12">
           <div className="min-w-0">
             <PageTitle name="Caixa" className="text-[30px] leading-[1.06] font-bold sm:text-[38px] lg:text-[44px]"><BlurText key={String(Boolean(open))}>{open === undefined ? 'Seu caixa' : open ? 'Caixa aberto' : 'Caixa fechado'}</BlurText></PageTitle>
-            <p className="mt-1 text-[#c9d5ec]">{open ? <>Desde <span className="nums">{formatDateTime(open.openedAt)}</span></> : 'Cada pessoa tem o seu. Venda no balcão precisa dele aberto.'}</p>
+            <p className="mt-1 text-[#c8d3e6]">{open ? <>Desde <span className="nums">{formatDateTime(open.openedAt)}</span></> : 'Cada pessoa tem o seu. Venda no balcão precisa dele aberto.'}</p>
             {open !== undefined && (
               <GlassCard tint={0.5} className="mt-4 max-w-[600px] rounded-[30px] p-5 text-fundo">
                 {open ? (
                   <>
-                    <p className="text-[15px] text-[#c9d5ec]">Dinheiro esperado na gaveta</p>
+                    <p className="text-[15px] text-[#c8d3e6]">Dinheiro esperado na gaveta</p>
                     <p className="nums font-titulo text-[40px] leading-tight font-bold wrap-anywhere sm:text-[52px]">{shift ? formatCents(shift.expected.CASH) : '...'}</p>
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       <Button tone="ouro" size="lg" disabled={!shift} onClick={() => shift && setDialog({ key: 'fechar', shift })}>Fechar caixa</Button>
@@ -72,7 +72,7 @@ export function Cash() {
                 ) : (
                   <>
                     <p className="text-[20px] leading-tight font-semibold">Abra o caixa para vender.</p>
-                    <p className="mt-1 text-[#c9d5ec]">Conte o dinheiro da gaveta antes.</p>
+                    <p className="mt-1 text-[#c8d3e6]">Conte o dinheiro da gaveta antes.</p>
                     <Button className="mt-4" tone="ouro" size="lg" icon={<LockOpen aria-hidden />} onClick={() => setDialog({ key: 'abrir' })}>Abrir caixa</Button>
                   </>
                 )}

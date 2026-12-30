@@ -76,7 +76,7 @@ function Sheet({ sale }: { sale: SaleDetail }) {
           <div className="min-w-0">
             <Back to="/app/vendas">Vendas</Back>
             <PageTitle name={`Venda ${number}, ${title}`} className="text-[32px] leading-[1.06] font-bold wrap-anywhere lg:text-[44px]"><BlurText>{title}</BlurText></PageTitle>
-            <p className="mt-1.5 text-[#c9d5ec]"><span className="nums" title={sale.number}>{number}</span>, {counter ? 'venda no balcão' : 'pedido pela internet'}, {units(sale.items.reduce((n, l) => n + l.quantity, 0))}</p>
+            <p className="mt-1.5 text-[#c8d3e6]"><span className="nums" title={sale.number}>{number}</span>, {counter ? 'venda no balcão' : 'pedido pela internet'}, {units(sale.items.reduce((n, l) => n + l.quantity, 0))}</p>
             <Trail large label="Caminho da venda" steps={counter ? counterSteps : onlineSteps} at={counter ? 2 : onlineAt[sale.status]} done={delivered || (counter && !stopped)} stopped={stopped} className="mt-6 max-w-[620px]" />
             <StepPanel sale={sale} phone={phone} />
           </div>
@@ -212,7 +212,7 @@ function StepPanel({ sale, phone }: { sale: SaleDetail; phone: boolean }) {
     <section aria-label="Próxima ação" className="mt-6 max-w-[620px]">
       <GlassCard tint={0.5} className="rounded-[30px] p-5 text-fundo">
         <p className="flex items-center gap-2 text-[21px] leading-tight font-semibold"><PackageOpen aria-hidden className="size-5" />{title}</p>
-        <p className="mt-1 text-[#c9d5ec]">{detail}</p>
+        <p className="mt-1 text-[#c8d3e6]">{detail}</p>
         {!phone && action && <div className="mt-4 flex flex-wrap items-center gap-3">{action}</div>}
       </GlassCard>
       {error && <div className="mt-4"><FormError error={error} /></div>}

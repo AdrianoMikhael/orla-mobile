@@ -14,18 +14,18 @@
   --font-titulo: 'Gabarito Variable', 'Onest Variable', sans-serif;
   --font-sans: 'Onest Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 
-  --color-fundo: #f3f6fb;
+  --color-fundo: #f3f5f9;
   --color-superficie: #ffffff;
-  --color-sulco: #e2e9f4;
-  --color-tinta: #14213a;
-  --color-tinta-2: #55637a;
-  --color-azul: #2455c7;
-  --color-azul-texto: #1f4bb3;
-  --color-azul-luz: #86b0ff;
-  --color-azul-claro: #dfe9fd;
-  --color-marca: #b83a4b;
-  --color-linha: #d5deec;
-  --color-borda: #74829a;
+  --color-sulco: #e1e7f0;
+  --color-tinta: #0b1120;
+  --color-tinta-2: #525d70;
+  --color-azul: #0057f0;
+  --color-azul-texto: #004bd1;
+  --color-azul-luz: #6aaeff;
+  --color-azul-claro: #dbe9ff;
+  --color-marca: #0099ff;
+  --color-linha: #d5dce7;
+  --color-borda: #707b8d;
   --color-ok: #26704f;
   --color-ok-claro: #e0f1e7;
   --color-perigo: #a3243b;
@@ -36,7 +36,7 @@
   --radius-campo: 16px;
   --radius-painel: 28px;
 
-  --shadow-flutua: 0 1px 2px rgb(20 33 58 / 0.1), 0 18px 48px -12px rgb(20 33 58 / 0.35);
+  --shadow-flutua: 0 1px 2px rgb(11 17 32 / 0.1), 0 18px 48px -12px rgb(11 17 32 / 0.35);
 }
 
 @layer base {
@@ -105,9 +105,9 @@
     isolation: isolate;
     color: var(--color-fundo);
     background:
-      radial-gradient(90% 120% at 82% 8%, #2a4c93 0%, transparent 62%),
-      radial-gradient(70% 90% at 8% 100%, #1c2f5e 0%, transparent 60%),
-      #0c1730;
+      radial-gradient(90% 120% at 82% 8%, #0b3fae 0%, transparent 62%),
+      radial-gradient(70% 90% at 8% 100%, #0a2260 0%, transparent 60%),
+      #05070d;
     border-radius: 0 0 36px 36px;
   }
   .faixa {
@@ -163,9 +163,9 @@
 
   /* Cápsula de vidro escuro da navegação: legível sobre o palco e sobre o papel. */
   .capsula {
-    background: rgb(16 28 58 / 0.78);
+    background: rgb(9 14 28 / 0.78);
     border: 1px solid rgb(255 255 255 / 0.13);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 10px 30px -10px rgb(3 9 24 / 0.55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 10px 30px -10px rgb(0 3 12 / 0.55);
     backdrop-filter: blur(18px) saturate(170%);
   }
 
@@ -258,7 +258,7 @@
   }
   /* Rótulos das abas do kit: o cinza padrão não chega a 4,5:1 sobre este fundo. */
   .abas-vidro {
-    --color-neutral-500: #45536e;
+    --color-neutral-500: #434e61;
     --color-neutral-900: var(--color-tinta);
     & [role='radio']::after {
       content: '';
@@ -288,7 +288,7 @@ html[data-virada] .painel, html[data-virada] .painel-fundo { transition: none !i
 @keyframes letra { from { opacity: 0; filter: blur(10px); transform: translateY(0.35em); } }
 
 /* O brilho do kit deixa o rótulo do deslize em cinza-claro; aqui ele parte de um tom legível. */
-[role='slider'] .motion-safe\:text-neutral-400 { color: #5b6a86; }
+[role='slider'] .motion-safe\:text-neutral-400 { color: #586377; }
 
 /* O anel do kit é azul; aqui o foco usa a cor da marca. */
 [data-glass-host]:focus-visible, [data-glass-host] :focus-visible {
@@ -353,5 +353,5 @@ html[data-virada] .painel, html[data-virada] .painel-fundo { transition: none !i
 [data-busca] input ~ span > .invisible + span + span { margin-left: 0.35em; }
 /* A cor é do campo, e o vidro só a pinta: com ou sem ele, a busca é igual em todas as telas. */
 [data-busca] [data-glass-host] { background-color: #fff; color: var(--color-tinta); }
-.escuro [data-busca] [data-glass-host] { background-color: #12203f; color: #fff; }
+.escuro [data-busca] [data-glass-host] { background-color: #0d1730; color: #fff; }
 [data-busca] [role='option'] .text-xs { opacity: 0.75; }
