@@ -63,7 +63,8 @@ export function GlassSelect({ label, options, value, defaultValue, onValueChange
         data-glass-popup=""
         data-glass-skip=""
         sideOffset={12}
-        className="rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+        // (Ajuste da loja: sem o vidro ninguém escreve a largura do campo na lista. Com ele, vale a que o kit escreve.)
+        className="w-(--anchor-width) max-w-[calc(100vw-16px)] rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
       >
         <GlassPopupSurface popup={popup} />
         <SelectList className="max-h-72 overflow-y-auto rounded-[18px] outline-none">

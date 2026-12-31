@@ -71,3 +71,44 @@ test('com categorias: dá para criar outra ali mesmo, e repetir após falha não
   const [product] = await api<Product[]>(page, `/store/catalog/products?search=Segundo%20${mark}`)
   expect(product.categoryId).toBe(made[0].id)
 })
+
+for (const glass of [true, false]) {
+  test(`listas de escolha do tamanho do campo, ${glass ? 'com o vidro' : 'no modo simples, sem o vidro'}`, async ({ as }) => {
+    const page = await as('socio')
+    if (!glass) {
+      // O que o site faz quando a placa demora: o vidro fica desligado até recarregar.
+      await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, kind: string, options?: unknown) => unknown
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, options?: unknown) { return kind.startsWith('webgl') ? null : original.call(this, kind, options) } as typeof HTMLCanvasElement.prototype.getContext
+      })
+    }
+    await page.reload()
+    // Numa placa lenta o site abre no modo simples e liga o vidro quando ele fica pronto, sem recarregar.
+    if (glass) await expect(page.locator('html')).toHaveAttribute('data-vidro', 'pronto', { timeout: 45_000 })
+    await go(page, '/app/caixa')
+    const fits = async (name: RegExp, inDialog: boolean) => {
+      const field = (inDialog ? dialog(page) : main(page)).getByRole('combobox', { name }).first()
+      await field.click()
+      const list = page.locator('[data-glass-popup][data-open]')
+      await expect(list).toBeVisible()
+      await expect.poll(async () => Math.round(((await list.boundingBox())?.width ?? 0) - ((await field.boundingBox())?.width ?? 0)), { message: `${name}` }).toBeGreaterThanOrEqual(-6)
+      await expect(list).toHaveCount(1)
+      expect(await list.getAttribute('data-glass-off') === null, `${name}: vidro ligado`).toBe(glass)
+      await expect(list.getByRole('option').first()).toBeVisible()
+      await page.waitForTimeout(500)
+      const [a, b] = [await field.boundingBox(), await list.boundingBox()]
+      await page.screenshot({ path: test.info().outputPath(`lista-${name.source}.png`) })
+      expect(Math.abs((b?.width ?? 0) - (a?.width ?? 0)), `${name}: lista ${b?.width}, campo ${a?.width}`).toBeLessThanOrEqual(6)
+      expect(Math.abs((b?.x ?? 0) - (a?.x ?? 0)), `${name}: alinhada`).toBeLessThanOrEqual(6)
+      await page.keyboard.press('Escape')
+      await expect(list).toBeHidden()
+    }
+    await go(page, '/app/estoque')
+    await fits(/Categoria/, false)
+    await openNew(page)
+    await fits(/Categoria/, true)
+    await fits(/Controle/, true)
+    await go(page, '/app/vendas')
+    await fits(/Pagamento/, false)
+  })
+}

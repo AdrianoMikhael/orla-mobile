@@ -32,9 +32,12 @@ engine.COHESION.on = false
 let ready = false
 const listeners = new Set<() => void>()
 
+/** Desfaz `openWithoutGlass`. */
+let allowGlass: (() => void) | null = null
+
 /**
- * Desiste do vidro até a página ser recarregada. O kit usa a versão em CSS quando não há WebGL, e
- * é isso que ele passa a ver. Ligar o vidro no meio do uso pararia a página do mesmo jeito.
+ * Abre sem o vidro. O kit usa a versão em CSS quando não há WebGL, e é isso que ele passa a ver.
+ * Ligar antes de o worker terminar pararia a página; quando ele termina, `glassArrived` libera.
  */
 function openWithoutGlass(): void {
   if (ready) return
@@ -42,13 +45,25 @@ function openWithoutGlass(): void {
   HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, options?: unknown) {
     return kind.startsWith('webgl') ? null : original.call(this, kind, options)
   } as typeof HTMLCanvasElement.prototype.getContext
+  allowGlass = () => { HTMLCanvasElement.prototype.getContext = original as typeof HTMLCanvasElement.prototype.getContext }
   forceGlass()
+}
+
+/** Tudo compilado depois de abrir sem vidro: o que for montado daqui em diante já o usa. O que está na tela fica como está. */
+function glassArrived(): void {
+  if (!allowGlass) return
+  allowGlass()
+  allowGlass = null
+  document.documentElement.dataset.vidro = 'pronto'
+  engine.retryGlassEngine()
+  controls.retryRuntime()
 }
 
 /** Libera a primeira tela. */
 export function forceGlass(): void {
   if (ready) return
   ready = true
+  document.documentElement.dataset.vidro = allowGlass ? 'simples' : 'pronto'
   for (const listener of listeners) listener()
 }
 
@@ -91,8 +106,13 @@ export function warmGlass(): void {
     return
   }
   const worker = new Worker(new URL('./glass-worker.ts', import.meta.url), { type: 'module' })
-  worker.onmessage = forceGlass
+  const list = jobs()
+  let left = list.length
+  worker.onmessage = () => {
+    forceGlass()
+    if (--left === 0) glassArrived()
+  }
   worker.onerror = forceGlass
   setTimeout(openWithoutGlass, GIVE_UP_MS)
-  worker.postMessage(jobs())
+  worker.postMessage(list)
 }

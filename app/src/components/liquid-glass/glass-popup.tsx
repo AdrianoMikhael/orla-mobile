@@ -1745,7 +1745,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const ctx = canvas?.getContext('2d')
     if (!canvas || !el || !ctx) return () => {}
     const e = getGlassEngine()
-    if (!e) {
+    // (Ajuste da loja: `host` vazio é um campo montado antes de o vidro ficar pronto; a lista segue no modo dele.)
+    if (!e || !host) {
       el.dataset.glassOff = ''
       return () => {}
     }

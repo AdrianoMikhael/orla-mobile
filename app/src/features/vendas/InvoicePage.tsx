@@ -85,14 +85,14 @@ function Sheet({ invoice }: { invoice: Invoice }) {
             <Row label="Emitida em"><Stamp at={invoice.issuedAt} /></Row>
             <Row label="Venda">{sale.number}</Row>
           </dl>
-          {authorized ? (
+          {authorized && (
             <section className="inteiro mt-6 text-[13px]">
               <h2 className="font-bold">Autorizada pelo governo</h2>
               <p className="nums mt-1 wrap-anywhere">Chave de acesso {fiscal.accessKey?.replace(/(.{4})(?=.)/g, '$1 ')}</p>
               <p className="nums">Protocolo {fiscal.protocol}{fiscal.authorizedAt && <>, <Stamp at={fiscal.authorizedAt} /></>}</p>
               {fiscal.consultUrl && <p className="wrap-anywhere">Consulta: <a className="underline" href={fiscal.consultUrl} target="_blank" rel="noreferrer">{fiscal.consultUrl}</a></p>}
             </section>
-          ) : <p className="mt-8 text-center text-[13px] font-medium">Documento sem valor fiscal. Não substitui a NFC-e nem a NF-e.</p>}
+          )}
         </article>
         {!cancelled && !authorized && can(role, 'notas') && <Government invoice={invoice} />}
       </div>

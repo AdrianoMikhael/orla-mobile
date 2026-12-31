@@ -3783,3 +3783,8 @@ export function getGlassEngine(): GlassEngine | null {
   if (engine === undefined) engine = createEngine()
   return engine
 }
+
+/** (Ajuste da loja.) Esquece um "sem WebGL2" anterior: a próxima peça montada tenta de novo. */
+export function retryGlassEngine(): void {
+  if (engine === null) engine = undefined
+}

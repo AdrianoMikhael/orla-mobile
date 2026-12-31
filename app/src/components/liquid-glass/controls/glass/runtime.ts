@@ -886,3 +886,8 @@ export function getGlassRuntime() {
   runtime ??= createRuntime()
   return runtime
 }
+
+/** (Ajuste da loja.) Esquece uma criação recusada por falta de WebGL2: a próxima peça tenta de novo. */
+export function retryRuntime(): void {
+  runtime = null
+}

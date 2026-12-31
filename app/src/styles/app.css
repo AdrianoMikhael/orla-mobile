@@ -280,7 +280,8 @@
   & button::after { content: ''; position: absolute; inset: -12px; }
 }
 .escuro .marca label { color: var(--color-fundo); }
-.campo-vidro > div { width: 100%; gap: 6px; }
+/* A lista aberta também é filha direta: com 100% ela tomava a tela inteira quando o vidro não escrevia a largura. */
+.campo-vidro > div:not([data-glass-popup]) { width: 100%; gap: 6px; }
 
 /* Fim de um fluxo: a página vira atrás de uma onda, então o painel sai de uma vez. */
 html[data-virada] .painel, html[data-virada] .painel-fundo { transition: none !important; }
