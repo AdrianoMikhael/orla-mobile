@@ -29,7 +29,6 @@ Sem `EMAIL_PROVIDER`, o envio fica desligado: a entrada pede só e-mail e senha,
 | `EMAIL_PROVIDER` | `brevo` |
 | `BREVO_API_KEY` | A chave de API, que começa com `xkeysib-` |
 | `EMAIL_FROM` | O remetente verificado |
-| `SIGNUP_CODE` | Código da loja, com 16 caracteres aleatórios ou mais. A tela de criar conta pede este código |
 
 Com isso, a tela **Criar conta** aceita até duas contas de proprietário, e o cadastro e "Esqueci a senha" confirmam um código enviado por e-mail. Para pedir o código também a cada entrada, cadastre `LOGIN_CODE_ENABLED=true`. Sem nenhuma conta, o site abre direto nela.
 

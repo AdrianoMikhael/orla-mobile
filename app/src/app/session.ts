@@ -142,7 +142,7 @@ export const signupStatus = {
   queryKey: ['cadastro'], staleTime: 0,
   queryFn: () => openCall<{ data: { open: boolean; first: boolean } }>('/auth/signup').then((r) => r.data),
 }
-export const signup = (input: { name: string; email: string; password: string; setupCode: string }) =>
+export const signup = (input: { name: string; email: string; password: string }) =>
   openCall<{ data: Challenge }>('/auth/signup', { method: 'POST', body: input }).then((r) => r.data)
 export const forgotPassword = (email: string) => openCall('/auth/forgot-password', { method: 'POST', body: { email } })
 export const resetPassword = (input: { email: string; code: string; newPassword: string }) => openCall('/auth/reset-password', { method: 'POST', body: input })

@@ -74,8 +74,6 @@ const schema = z.object({
   EMAIL_FROM_NAME: z.string().trim().min(1).max(70).regex(/^[^\r\n<>"]+$/).default("Planeta Imports"),
   // Codigo por e-mail tambem a cada entrada. Desligada, ele so aparece no cadastro e na recuperacao da senha.
   LOGIN_CODE_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
-  // Pedido na tela de criar conta. Vazio, o cadastro fica fechado.
-  SIGNUP_CODE: z.string().trim().default(""),
   EMAIL_FROM: z.email().default("nao-responda@orla.local"),
 });
 

@@ -33,7 +33,6 @@ export const signupSchema = z.object({
     name: z.string().trim().min(2).max(160),
     email: email.refine((value) => !value.endsWith("@erased.orla.invalid"), "Dominio reservado."),
     password,
-    setupCode: z.string().trim().min(1).max(120),
   }),
 });
 

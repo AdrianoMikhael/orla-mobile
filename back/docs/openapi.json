@@ -267,7 +267,7 @@
           "Conta e sessão"
         ],
         "summary": "Criar conta de proprietário",
-        "description": "No máximo duas contas. Exige o código da loja (SIGNUP_CODE) e a confirmação por e-mail.",
+        "description": "No máximo duas contas. Exige a confirmação por e-mail.",
         "security": [],
         "parameters": [
           {
@@ -283,8 +283,7 @@
                 "required": [
                   "name",
                   "email",
-                  "password",
-                  "setupCode"
+                  "password"
                 ],
                 "properties": {
                   "name": {
@@ -303,12 +302,6 @@
                     "maxLength": 128,
                     "format": "password",
                     "description": "Inclua letra maiúscula, minúscula, número e caractere especial."
-                  },
-                  "setupCode": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 120,
-                    "format": "password"
                   }
                 }
               }

@@ -8,10 +8,7 @@ import { runIntegrationWorker } from "../../src/integrations/integration.worker.
 import { prisma } from "../../src/lib/prisma.js";
 import { requestPasswordReset, resetPassword } from "../../src/modules/auth/auth.password.js";
 
-const setupCode = vi.hoisted(() => {
-  process.env.LOGIN_CODE_ENABLED = "true";
-  return process.env.SIGNUP_CODE = "codigo-de-teste-da-loja-7391";
-});
+vi.hoisted(() => { process.env.LOGIN_CODE_ENABLED = "true"; });
 const password = "Senha-Do-Dono-123!";
 let server: Server;
 let origin: string;
@@ -38,7 +35,7 @@ async function api(path: string, body?: object, token?: string): Promise<{ statu
   return { status: response.status, body: text ? JSON.parse(text) : {}, cookie: response.headers.getSetCookie()[0] ?? "" };
 }
 const newEmail = () => `dono-${randomUUID()}@example.test`;
-const signup = (email: string, extra: object = {}) => api("/auth/signup", { name: "Pessoa Dona", email, password, setupCode, ...extra });
+const signup = (email: string, extra: object = {}) => api("/auth/signup", { name: "Pessoa Dona", email, password, ...extra });
 const login = (email: string, value = password) => api("/auth/login", { email, password: value });
 const confirm = (challengeId: string, code: string) => api("/auth/confirm-code", { challengeId, code });
 const mails = (to: string) => send.mock.calls.map(([mail]) => mail).filter((mail) => mail.to === to);
@@ -81,9 +78,8 @@ it("tres cadastros confirmados ao mesmo tempo deixam duas contas", async () => {
   expect(await prisma.user.count({ where: { deletedAt: null, status: "ACTIVE", role: "ADMIN" } })).toBe(2);
 });
 
-it("sem o codigo da loja nao cadastra, e o papel nao vem do pedido", async () => {
+it("senha fraca nao cadastra, e o papel nao vem do pedido", async () => {
   const email = newEmail();
-  expect(await signup(email, { setupCode: "outro-codigo" })).toMatchObject({ status: 403, body: { error: { code: "INVALID_SETUP_CODE" } } });
   expect((await signup(email, { password: "fraca" })).status).toBe(400);
   expect(await prisma.user.count({ where: { email } })).toBe(0);
   await signup(email, { role: "CUSTOMER", status: "ACTIVE" });

@@ -13,13 +13,13 @@ import { AccessPage } from './AccessPage'
 import { CodeStep } from './CodeStep'
 import { PASSWORD_HINT } from './password-hint'
 
-/** Cadastro do proprietário. O servidor aceita duas contas e pede o código da loja; a tela só acompanha. */
+/** Cadastro do proprietário. O servidor aceita duas contas e confirma o e-mail; a tela só acompanha. */
 export function CreateAccount() {
   const { user } = useSyncExternalStore(session.subscribe, session.get)
   const { data: status } = useQuery(signupStatus)
   const state = useFormErrors()
   const { form, general, check, fail } = state
-  const { f, field } = useFields({ name: '', email: '', password: '', again: '', setupCode: '' }, state)
+  const { f, field } = useFields({ name: '', email: '', password: '', again: '' }, state)
   const [sent, setSent] = useState<Challenge | null>(null)
   const [step, setStep] = useState(false)
   if (user) return <Navigate to="/app/loja" replace />
@@ -39,7 +39,6 @@ export function CreateAccount() {
         <TextField label="E-mail" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} {...field('email')} />
         <TextField label="Senha" type="password" autoComplete="new-password" hint={PASSWORD_HINT} {...field('password')} />
         <TextField label="Repita a senha" type="password" autoComplete="new-password" {...field('again')} />
-        <TextField label="Código da loja" type="password" autoComplete="off" hint="Quem publicou o sistema tem este código." {...field('setupCode')} />
         <FormError error={general} />
         <div className="flex flex-wrap items-center gap-3">
           <ConfirmAction
@@ -48,9 +47,8 @@ export function CreateAccount() {
               check({
                 name: f.name.trim().length < 2 && 'Digite o seu nome.', email: !/^\S+@\S+\.\S+$/.test(f.email.trim()) && 'Digite o seu e-mail.',
                 password: passwordProblem(f.password), again: f.again !== f.password && 'As duas senhas não são iguais.',
-                setupCode: !f.setupCode.trim() && 'Digite o código da loja.',
               })
-              setSent(await signup({ name: f.name.trim(), email: f.email.trim(), password: f.password, setupCode: f.setupCode.trim() }))
+              setSent(await signup({ name: f.name.trim(), email: f.email.trim(), password: f.password }))
             }}
           >
             Criar conta

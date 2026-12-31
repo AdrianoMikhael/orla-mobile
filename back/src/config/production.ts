@@ -142,7 +142,6 @@ export function productionIssues(
     }
   }
 
-  if (settings.SIGNUP_CODE && !strongSecret(settings.SIGNUP_CODE, 16)) issues.push("SIGNUP_CODE precisa ter pelo menos 16 caracteres aleatorios.");
   if (["brevo", "gmail"].includes(settings.EMAIL_PROVIDER) && !publicDomain(settings.EMAIL_FROM.split("@").at(-1)!)) {
     issues.push("EMAIL_FROM precisa usar um dominio publico.");
   }

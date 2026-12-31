@@ -13,7 +13,6 @@ const texts: Record<string, string> = {
   INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
   USER_NOT_ACTIVE: 'Esta conta está bloqueada ou o cadastro não foi confirmado. Se você acabou de se cadastrar, preencha o cadastro de novo para receber outro código.',
   INVALID_ACCESS_CODE: 'Código incorreto, vencido ou já usado. Depois de cinco erros, volte e peça outro.',
-  INVALID_SETUP_CODE: 'O código da loja não confere.',
   SIGNUP_CLOSED: 'O cadastro está fechado: a loja já tem as duas contas permitidas.',
   EMAIL_IN_USE: 'Este e-mail já tem conta. Entre com ele ou recupere a senha.',
   INVALID_TOKEN: 'Código inválido, vencido ou já usado.',

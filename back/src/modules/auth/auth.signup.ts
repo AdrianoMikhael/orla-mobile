@@ -1,7 +1,6 @@
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { type Prisma, UserRole, UserStatus } from "@prisma/client";
 import { env } from "../../config/env.js";
-import { sha256 } from "../../lib/crypto.js";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../middlewares/errors.js";
 import { issueCode } from "./auth.codes.js";
@@ -18,8 +17,8 @@ export async function lockOwners(tx: Prisma.TransactionClient) {
   return tx.user.count({ where: owners });
 }
 
-// O cadastro depende do codigo da loja e do e-mail, que confirma quem se cadastra.
-const configured = Boolean(env.SIGNUP_CODE) && env.EMAIL_PROVIDER !== "none";
+// O cadastro depende do e-mail, que confirma quem se cadastra. Qualquer pessoa pode ocupar uma vaga livre.
+const configured = env.EMAIL_PROVIDER !== "none";
 
 export async function signupStatus() {
   if (!configured) return { open: false, first: false };
@@ -27,11 +26,8 @@ export async function signupStatus() {
   return { open: count < accountLimit, first: count === 0 };
 }
 
-export async function signup(input: { name: string; email: string; password: string; setupCode: string; ipAddress?: string }) {
+export async function signup(input: { name: string; email: string; password: string; ipAddress?: string }) {
   if (!configured) throw signupClosed();
-  if (!timingSafeEqual(Buffer.from(sha256(input.setupCode)), Buffer.from(sha256(env.SIGNUP_CODE)))) {
-    throw new AppError(403, "INVALID_SETUP_CODE", "Codigo da loja incorreto.");
-  }
   const passwordHash = await hashPassword(input.password);
   return prisma.$transaction(async (tx) => {
     if (await lockOwners(tx) >= accountLimit) throw signupClosed();

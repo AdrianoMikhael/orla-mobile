@@ -164,9 +164,8 @@ try {
     DEV_MAILBOX_ENABLED: "false",
     // Como na loja. Os testes de pedido online, chat e webhook ligam a chave neles mesmos.
     ONLINE_STORE_ENABLED: loadTest ? "true" : "false",
-    // A segunda etapa e o cadastro tem os proprios testes, que ligam as duas chaves (signup.test.ts).
+    // A segunda etapa e o cadastro tem os proprios testes, que ligam a chave (signup.test.ts).
     LOGIN_CODE_ENABLED: "false",
-    SIGNUP_CODE: "",
     // O mesmo vale para vendedor e gerente.
     STAFF_ACCESS_ENABLED: loadTest ? "true" : "false",
     FISCAL_PROVIDER: "none",
