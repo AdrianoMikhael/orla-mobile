@@ -4,7 +4,7 @@
 
 Sistema de gestão da Planeta Imports, loja de celulares, relógios, perfumes e acessórios: estoque por IMEI, vendas de balcão, compras, garantias, clientes e caixa.
 
-**Status:** em desenvolvimento. A versão atual está publicada em [orla-mobile.vercel.app](https://orla-mobile.vercel.app/entrar), com acesso restrito ao proprietário. Alguns ajustes ainda serão feitos.
+**Status:** em desenvolvimento. A versão atual está publicada em [planetaimports.vercel.app](https://planetaimports.vercel.app/entrar), com acesso restrito ao proprietário. Alguns ajustes ainda serão feitos.
 
 ![Tela Loja, com o que pede ação agora](docs/imagens/loja.jpg)
 
