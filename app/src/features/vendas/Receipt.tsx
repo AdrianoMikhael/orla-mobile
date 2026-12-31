@@ -71,7 +71,6 @@ export function Receipt() {
             {sale.channel === 'COUNTER' && <Row label="Atendido por">{sale.sellerId === user.id ? user.name : person(sale.sellerId)}</Row>}
             <Row label="Número completo">{sale.number}</Row>
           </dl>
-          <p className="mt-8 text-center text-[13px] font-medium">Não é documento fiscal.</p>
         </article>
       </div>
     </>
