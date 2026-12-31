@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { allPages, ApiError, call } from '@/api/client'
 import { useCommands } from '@/api/commands'
 import { useCategories, useUnits } from '@/api/queries'
-import type { InventoryRow, Product, Unit, UnitStatus, Variant } from '@/api/types'
+import type { Category, InventoryRow, Product, Unit, UnitStatus, Variant } from '@/api/types'
 import { Loading } from '@/app/Fallbacks'
 import { GoodArt } from '@/components/art/GoodArt'
 import { Notice, noticeAction } from '@/components/ui/Bits'
@@ -17,6 +17,7 @@ import { count, joinName, slugOf, unitStatusLabel, units } from '@/domain/labels
 import { centsToInput, parseCents } from '@/domain/money'
 import { formatFullDate, localDateOf } from '@/domain/time'
 import { useFields, wholeNumber } from '@/lib/fields'
+import { plain } from '@/lib/filters'
 import { InvalidForm, useFormErrors } from '@/lib/form'
 import { notify } from '@/lib/notify'
 import { countDifference, parseCodes } from './codes'
@@ -32,20 +33,48 @@ export const NewProductDialog = ({ open, onClose, onSaved }: { open: boolean; on
   <Modal open={open} onClose={onClose} wide title="Novo produto" description="O produto e a primeira variação."><NewProductForm onSaved={onSaved} /></Modal>
 )
 
+const NEW_CATEGORY = 'nova'
+
 function NewProductForm({ onSaved }: { onSaved: (variantId: string) => void }) {
-  const { createProduct, createVariant } = useCommands()
+  const { createCategory, createProduct, createVariant } = useCommands()
   const categories = useCategories()
   const state = useFormErrors()
-  const { f, field, pick } = useFields({ name: '', brand: '', categoryId: '', variantName: '', sku: '', priceCents: '', costCents: '', minStock: '1', tracking: 'QUANTITY', identifierKind: 'IMEI' }, state)
+  const { f, field, pick, set } = useFields({ name: '', brand: '', categoryId: '', categoryName: '', variantName: '', sku: '', priceCents: '', costCents: '', minStock: '1', tracking: 'QUANTITY', identifierKind: 'IMEI' }, state)
+  const active = categories.data?.data.filter((c) => c.active) ?? []
+  // Loja nova não tem categoria: o nome é pedido direto, sem uma lista vazia.
+  const none = !!categories.data && !active.length
+  const naming = none || f.categoryId === NEW_CATEGORY
   // Se só a variação falhar, repetir usa o produto já criado.
   const [made, setMade] = useState<Product | null>(null)
   // Ref: o aviso de fim é chamado por um fechamento anterior à gravação e precisa do id novo.
   const variantId = useRef('')
   const [saved, setSaved] = useState(false)
 
+  // Relê a lista antes: repetir depois de uma falha usa a categoria já criada.
+  async function makeCategory() {
+    const name = f.categoryName.trim()
+    const lookUp = async () => {
+      const found = (await allPages<Category>('/store/catalog/categories')).data.find((c) => plain(c.name) === plain(name) || c.slug === slugOf(name))
+      state.check({ categoryName: found && !found.active && 'Esta categoria existe, mas está inativa. Reative em Gestão, Catálogo.' })
+      return found
+    }
+    const existing = await lookUp()
+    if (existing) return existing.id
+    try {
+      return (await createCategory({ name, slug: slugOf(name) })).id
+    } catch (error) {
+      const other = error instanceof ApiError && error.code === 'CONFLICT' ? await lookUp() : undefined
+      if (!other) throw error
+      return other.id
+    }
+  }
+
   // Antes de criar, procura: uma tentativa sem resposta (mesmo com o painel já fechado) pode ter gravado.
   async function makeProduct() {
-    const input = { name: f.name.trim(), brand: f.brand.trim(), categoryId: f.categoryId }
+    const categoryId = naming ? await makeCategory() : f.categoryId
+    // Daqui em diante ela está na lista: repetir já parte dela.
+    if (naming) set('categoryId', categoryId)
+    const input = { name: f.name.trim(), brand: f.brand.trim(), categoryId }
     const lookUp = async () => sameProduct((await allPages<Product>('/store/catalog/products', { search: input.name.slice(0, 100) })).data, input.name, input.brand)
     const existing = await lookUp()
     if (existing) return existing
@@ -66,7 +95,8 @@ function NewProductForm({ onSaved }: { onSaved: (variantId: string) => void }) {
     state.check({
       name: !made && (f.name.trim().length < 2 || slugOf(f.name).length < 2) && 'Informe o nome do produto.',
       brand: !made && f.brand.trim().length < 2 && 'Informe a marca.',
-      categoryId: !made && !f.categoryId && 'Escolha a categoria.',
+      categoryId: !made && !naming && !f.categoryId && 'Escolha a categoria.',
+      categoryName: !made && naming && (f.categoryName.trim().length < 2 || slugOf(f.categoryName).length < 2) && 'Informe a categoria, com 2 letras ou mais.',
       variantName: f.variantName.trim().length < 2 && 'Informe a variação, como cor e memória.',
       sku: f.sku.trim().length < 2 && 'Informe o código, com 2 letras ou mais.',
       priceCents: amountProblem(price),
@@ -100,7 +130,8 @@ function NewProductForm({ onSaved }: { onSaved: (variantId: string) => void }) {
       <fieldset disabled={!!made} className="grid min-w-0 items-start gap-x-3 gap-y-5 sm:grid-cols-2">
         <TextField label="Nome do produto" maxLength={180} {...field('name')} />
         <TextField label="Marca" maxLength={120} {...field('brand')} />
-        <SelectField label="Categoria" className="sm:col-span-2" {...pick('categoryId')} options={categories.data?.data.filter((c) => c.active).map((c) => ({ value: c.id, label: c.name })) ?? []} />
+        {!none && <SelectField label="Categoria" className="sm:col-span-2" {...pick('categoryId')} options={[...active.map((c) => ({ value: c.id, label: c.name })), { value: NEW_CATEGORY, label: 'Criar nova categoria' }]} />}
+        {naming && <TextField label={none ? 'Categoria' : 'Nome da nova categoria'} hint="Por exemplo, Celulares ou Acessórios." className="sm:col-span-2" maxLength={120} {...field('categoryName')} />}
       </fieldset>
       <div className="grid items-start gap-x-3 gap-y-5 sm:grid-cols-2">
         <TextField label="Variação" hint="Cor, memória ou tamanho." maxLength={180} {...field('variantName')} />
